@@ -1,0 +1,51 @@
+{% doc %}
+  Static-only price block (underscore prefix marks it non-addable in the
+  editor). Designed to be statically rendered from a product or
+  featured-product section via
+  `{% content_for 'block', type: '_price', id: ... %}`.
+
+  @example
+  {% content_for 'block', type: '_price', id: 'price-1' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+-%}
+
+<div {{ block.shopify_attributes }}>
+  {%- if product_ref -%}
+    {%-
+      render 'price',
+      product: product_ref,
+      show_compare_at: block.settings.show_compare_at,
+      show_unit_price: block.settings.show_unit_price,
+      show_badges: block.settings.show_badges
+    -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.price.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_compare_at",
+      "label": "t:blocks.price.settings.show_compare_at.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_unit_price",
+      "label": "t:blocks.price.settings.show_unit_price.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "t:blocks.price.settings.show_badges.label",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

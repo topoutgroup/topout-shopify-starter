@@ -1,0 +1,66 @@
+{% doc %}
+  Renders inventory availability with optional low-stock threshold.
+
+  @example
+  {% content_for 'block', type: 'product-inventory', id: 'inventory' %}
+{% enddoc %}
+
+{%- liquid
+  assign variant = closest.product.selected_or_first_available_variant
+  assign inventory = variant.inventory_quantity
+  assign threshold = block.settings.low_stock_threshold | default: 10
+
+  assign status = 'in_stock'
+  if variant.available == false
+    assign status = 'out_of_stock'
+  elsif variant.inventory_management == 'shopify' and inventory <= threshold and inventory > 0
+    assign status = 'low_stock'
+  endif
+-%}
+
+<p class="product-inventory product-inventory--{{ status }}" data-component="product-inventory" {{ block.shopify_attributes }}>
+  <span class="product-inventory__dot" aria-hidden="true"></span>
+  {%- case status -%}
+    {%- when 'in_stock' -%}{{ 'products.inventory.in_stock' | t }}
+    {%- when 'low_stock' -%}{{ 'products.inventory.low_stock' | t: count: inventory }}
+    {%- when 'out_of_stock' -%}{{ 'products.inventory.out_of_stock' | t }}
+  {%- endcase -%}
+</p>
+
+{% stylesheet %}
+  .product-inventory {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    margin: 0;
+  }
+  .product-inventory__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-success);
+  }
+  .product-inventory--low_stock .product-inventory__dot { background: var(--color-warning); }
+  .product-inventory--out_of_stock .product-inventory__dot { background: var(--color-danger); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_inventory.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "low_stock_threshold",
+      "label": "t:blocks.product_inventory.settings.low_stock_threshold.label",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 10
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_inventory.name" }
+  ]
+}
+{% endschema %}

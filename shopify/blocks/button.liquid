@@ -1,0 +1,108 @@
+{% doc %}
+  Renders a link styled as a button (primary or secondary).
+
+  @example
+  {% content_for 'block', type: 'button', id: 'button-1' %}
+{% enddoc %}
+
+{%- liquid
+  assign href = block.settings.link | default: '#'
+  assign label = block.settings.label
+  assign style_class = 'button button--' | append: block.settings.style
+-%}
+
+<a
+  href="{{ href }}"
+  class="{{ style_class }}"
+  {% if block.settings.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+  {{ block.shopify_attributes }}
+>
+  {{ label | escape }}
+</a>
+
+{% stylesheet %}
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .button:hover { transform: translateY(-1px); }
+  .button:active { transform: translateY(0); }
+  .button:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  .button--primary {
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+    border-color: var(--color-accent);
+  }
+  .button--primary:hover { filter: brightness(1.08); }
+  .button--secondary {
+    background-color: transparent;
+    color: var(--color-foreground);
+    border-color: currentColor;
+  }
+  .button--secondary:hover {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+  .button--link {
+    padding-inline: 0;
+    background: transparent;
+    color: var(--color-accent);
+    border-color: transparent;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.button.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:labels.label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:labels.link"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:labels.style",
+      "options": [
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" },
+        { "value": "link", "label": "t:options.button_style.link" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_in_new_tab",
+      "label": "t:labels.open_in_new_tab",
+      "default": false
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.button.name" }
+  ]
+}
+{% endschema %}

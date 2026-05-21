@@ -1,0 +1,48 @@
+{% doc %}
+  Renders the price of the product in the closest product context using
+  the shared `price` snippet.
+
+  @example
+  {% content_for 'block', type: 'product-price', id: 'product-price' %}
+{% enddoc %}
+
+<div class="product-price" {{ block.shopify_attributes }}>
+  {%- if closest.product -%}
+    {%-
+      render 'price',
+      product: closest.product,
+      show_compare_at: block.settings.show_compare_at,
+      show_unit_price: block.settings.show_unit_price,
+      show_badges: block.settings.show_badges
+    -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.product_price.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_compare_at",
+      "label": "t:blocks.price.settings.show_compare_at.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_unit_price",
+      "label": "t:blocks.price.settings.show_unit_price.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "t:blocks.price.settings.show_badges.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_price.name" }
+  ]
+}
+{% endschema %}

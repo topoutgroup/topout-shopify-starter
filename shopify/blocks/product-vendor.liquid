@@ -1,0 +1,51 @@
+{% doc %}
+  Renders the product vendor as a link to the vendor's collection.
+
+  @example
+  {% content_for 'block', type: 'product-vendor', id: 'vendor' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+-%}
+
+{%- if product_ref.vendor != blank -%}
+  <p class="product-vendor" {{ block.shopify_attributes }}>
+    <span class="visually-hidden">{{ 'products.vendor' | t }}:</span>
+    {% if block.settings.link_to_vendor -%}
+      {{ product_ref.vendor | link_to_vendor }}
+    {%- else -%}
+      {{ product_ref.vendor | escape }}
+    {%- endif %}
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-vendor {
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+    margin: 0;
+  }
+  .product-vendor a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_vendor.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "link_to_vendor",
+      "label": "t:blocks.product_vendor.settings.link_to_vendor.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_vendor.name" }
+  ]
+}
+{% endschema %}

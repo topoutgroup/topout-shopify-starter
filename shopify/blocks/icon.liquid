@@ -1,0 +1,65 @@
+{% doc %}
+  Renders an icon from assets via the shared `icon` snippet, wrapped in a
+  block container so merchants can size, color, and align it.
+
+  @example
+  {% content_for 'block', type: 'icon', id: 'icon-1' %}
+{% enddoc %}
+
+<div
+  class="block-icon"
+  style="
+    --text-align: {{ block.settings.alignment }};
+    --icon-color: {{ block.settings.color.rgb }};
+  "
+  {{ block.shopify_attributes }}
+>
+  {% render 'icon', name: block.settings.name, size: block.settings.size %}
+</div>
+
+{% stylesheet %}
+  .block-icon {
+    text-align: var(--text-align, left);
+    color: rgb(var(--icon-color));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.icon.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "name",
+      "label": "t:blocks.icon.settings.name.label",
+      "info": "t:blocks.icon.settings.name.info",
+      "default": "star"
+    },
+    {
+      "type": "range",
+      "id": "size",
+      "label": "t:labels.size",
+      "min": 12,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "t:labels.color",
+      "default": "#121212"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "t:labels.alignment",
+      "default": "left"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.icon.name" }
+  ]
+}
+{% endschema %}

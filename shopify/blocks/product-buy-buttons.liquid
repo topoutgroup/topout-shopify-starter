@@ -1,0 +1,130 @@
+{% doc %}
+  Renders the add-to-cart form. Native form in phase 2; phase 5 replaces
+  the inner controls with a Vue island that POSTs to /cart/add.js without
+  a page reload.
+
+  @example
+  {% content_for 'block', type: 'product-buy-buttons', id: 'buy-buttons' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+  assign variant = product_ref.selected_or_first_available_variant
+-%}
+
+<div class="product-buy-buttons" data-component="buy-buttons" {{ block.shopify_attributes }}>
+  {%- form 'product', product_ref, class: 'product-buy-buttons__form' -%}
+    <input type="hidden" name="id" value="{{ variant.id }}" data-variant-id-input>
+
+    {%- if block.settings.show_quantity -%}
+      <div class="product-buy-buttons__qty">
+        <label for="qty-{{ block.id }}" class="visually-hidden">{{ 'products.quantity' | t }}</label>
+        <button type="button" data-qty-action="decrease" aria-label="{{ 'products.decrease' | t }}">&minus;</button>
+        <input
+          id="qty-{{ block.id }}"
+          name="quantity"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          value="1"
+        >
+        <button type="button" data-qty-action="increase" aria-label="{{ 'products.increase' | t }}">&plus;</button>
+      </div>
+    {%- endif -%}
+
+    <button
+      type="submit"
+      name="add"
+      class="button button--primary product-buy-buttons__atc"
+      {% unless variant.available %}disabled{% endunless %}
+    >
+      {% if variant.available -%}
+        {{ 'products.add_to_cart' | t }}
+      {%- else -%}
+        {{ 'products.sold_out' | t }}
+      {%- endif %}
+    </button>
+
+    {%- if block.settings.show_dynamic_checkout and variant.available -%}
+      {{ form | payment_button }}
+    {%- endif -%}
+  {%- endform -%}
+</div>
+
+{% stylesheet %}
+  .product-buy-buttons { display: grid; gap: 0.75rem; }
+  .product-buy-buttons__form { display: grid; gap: 0.75rem; }
+  .product-buy-buttons__qty {
+    display: inline-grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    width: max-content;
+    min-height: 44px;
+  }
+  .product-buy-buttons__qty button {
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-size: 1.25rem;
+    line-height: 1;
+    height: 100%;
+  }
+  .product-buy-buttons__qty input {
+    border: 0;
+    width: 56px;
+    text-align: center;
+    background: transparent;
+    font-size: 1rem;
+    -moz-appearance: textfield;
+  }
+  .product-buy-buttons__qty input::-webkit-outer-spin-button,
+  .product-buy-buttons__qty input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .product-buy-buttons__atc { width: 100%; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qty-action]');
+      if (!btn) return;
+      const input = btn.parentElement.querySelector('input[name="quantity"]');
+      if (!input) return;
+      const current = parseInt(input.value, 10) || 1;
+      const next = btn.dataset.qtyAction === 'increase' ? current + 1 : Math.max(1, current - 1);
+      input.value = next;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_buy_buttons.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "t:blocks.product_buy_buttons.settings.show_quantity.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:blocks.product_buy_buttons.settings.show_dynamic_checkout.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_buy_buttons.name" }
+  ]
+}
+{% endschema %}

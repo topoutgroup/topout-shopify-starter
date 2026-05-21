@@ -1,0 +1,137 @@
+{% doc %}
+  Renders the price for a product (or variant), with sale, range, and
+  unit-price support. Adapts to selling plans when present.
+
+  @param {product} product - The product whose price to render (required if variant absent)
+  @param {variant} [variant] - Specific variant; defaults to product.selected_or_first_available_variant
+  @param {boolean} [show_compare_at] - Show the compare-at price strikethrough (default: true)
+  @param {boolean} [show_unit_price] - Show unit price (default: true)
+  @param {boolean} [show_badges] - Show sale badge (default: true)
+
+  @example
+  {% render 'price', product: product %}
+  {% render 'price', product: product, variant: variant, show_compare_at: false %}
+{% enddoc %}
+
+{%- liquid
+  if variant == null
+    assign variant = product.selected_or_first_available_variant
+  endif
+
+  if show_compare_at == null
+    assign show_compare_at = true
+  endif
+  if show_unit_price == null
+    assign show_unit_price = true
+  endif
+  if show_badges == null
+    assign show_badges = true
+  endif
+
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+  endif
+
+  assign price_min = product.price_min
+  assign price_max = product.price_max
+  assign price_varies = false
+  if price_min != price_max
+    assign price_varies = true
+  endif
+-%}
+
+<div class="price{% if on_sale %} price--on-sale{% endif %}">
+  <div class="price__regular">
+    <span class="visually-hidden">{{ 'products.price.regular' | t }}</span>
+
+    {%- if price_varies and variant == product.selected_or_first_available_variant -%}
+      <span class="price__current">{{ 'products.from_price' | t: price: price_min | money }}</span>
+    {%- else -%}
+      <span class="price__current">{{ variant.price | money }}</span>
+    {%- endif -%}
+
+    {%- if on_sale and show_compare_at -%}
+      <span class="visually-hidden">{{ 'products.price.regular' | t }}</span>
+      <s class="price__compare">{{ variant.compare_at_price | money }}</s>
+    {%- endif -%}
+  </div>
+
+  {%- if show_unit_price and variant.unit_price_measurement -%}
+    <div class="price__unit">
+      <span class="visually-hidden">{{ 'products.price.unit' | t }}</span>
+      {{ variant.unit_price | money }}
+      <span aria-hidden="true">/</span>
+      {% if variant.unit_price_measurement.reference_value != 1 %}
+        {{- variant.unit_price_measurement.reference_value -}}
+      {% endif %}
+      {{ variant.unit_price_measurement.reference_unit }}
+    </div>
+  {%- endif -%}
+
+  {%- if on_sale and show_badges -%}
+    <span class="price__badge price__badge--sale">{{ 'products.on_sale' | t }}</span>
+  {%- endif -%}
+
+  {%- unless variant.available -%}
+    <span class="price__badge price__badge--sold-out">{{ 'products.sold_out' | t }}</span>
+  {%- endunless -%}
+</div>
+
+{% stylesheet %}
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+    font-size: 1rem;
+    color: var(--color-foreground);
+  }
+  .price__regular {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .price__current {
+    font-weight: 600;
+  }
+  .price__compare {
+    color: var(--color-muted-foreground);
+    text-decoration: line-through;
+  }
+  .price--on-sale .price__current {
+    color: var(--color-danger);
+  }
+  .price__unit {
+    font-size: 0.8125rem;
+    color: var(--color-muted-foreground);
+  }
+  .price__badge {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+  .price__badge--sale {
+    background: var(--color-danger);
+    color: #fff;
+  }
+  .price__badge--sold-out {
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+{% endstylesheet %}

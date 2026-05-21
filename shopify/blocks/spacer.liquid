@@ -1,0 +1,42 @@
+{% doc %}
+  Renders empty vertical space.
+
+  @example
+  {% content_for 'block', type: 'spacer', id: 'spacer-1' %}
+{% enddoc %}
+
+<div
+  class="block-spacer"
+  style="--spacer-size: {{ block.settings.size }}px;"
+  aria-hidden="true"
+  {{ block.shopify_attributes }}
+></div>
+
+{% stylesheet %}
+  .block-spacer {
+    width: 100%;
+    height: var(--spacer-size, 16px);
+    pointer-events: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.spacer.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "size",
+      "label": "t:labels.size",
+      "min": 4,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.spacer.name" }
+  ]
+}
+{% endschema %}

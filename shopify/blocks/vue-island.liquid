@@ -1,0 +1,68 @@
+{% doc %}
+  Generic Vue island mount block. Renders a `<vue-island>` custom element
+  that Phase 5's runtime upgrades into a mounted Vue component. Pass any
+  Liquid data through the `props` JSON string setting; it's safely
+  forwarded to the component as a `data-props` attribute.
+
+  Without phase 5's runtime loaded, the element falls back to its slot
+  content — populate `fallback_html` to keep something visible.
+
+  @example
+  {% content_for 'block', type: 'vue-island', id: 'island-1' %}
+{% enddoc %}
+
+{%- liquid
+  assign component = block.settings.component
+  assign props_json = block.settings.props_json | default: '{}'
+-%}
+
+<vue-island
+  data-component="{{ component }}"
+  data-props='{{ props_json | escape }}'
+  class="vue-island vue-island--{{ component }}"
+  {{ block.shopify_attributes }}
+>
+  {%- if block.settings.fallback_html != blank -%}
+    {{ block.settings.fallback_html }}
+  {%- endif -%}
+</vue-island>
+
+{% stylesheet %}
+  vue-island {
+    display: block;
+    width: 100%;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.vue_island.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.vue_island.settings.paragraph.content"
+    },
+    {
+      "type": "text",
+      "id": "component",
+      "label": "t:blocks.vue_island.settings.component.label",
+      "info": "t:blocks.vue_island.settings.component.info"
+    },
+    {
+      "type": "textarea",
+      "id": "props_json",
+      "label": "t:blocks.vue_island.settings.props_json.label",
+      "info": "t:blocks.vue_island.settings.props_json.info",
+      "default": "{}"
+    },
+    {
+      "type": "html",
+      "id": "fallback_html",
+      "label": "t:blocks.vue_island.settings.fallback_html"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.vue_island.name" }
+  ]
+}
+{% endschema %}

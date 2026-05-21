@@ -1,0 +1,62 @@
+{% doc %}
+  Renders a horizontal rule with configurable thickness and color.
+
+  @example
+  {% content_for 'block', type: 'divider', id: 'divider-1' %}
+{% enddoc %}
+
+<hr
+  class="block-divider"
+  style="
+    --divider-thickness: {{ block.settings.thickness }}px;
+    --divider-color: {{ block.settings.color.rgb }};
+    --divider-margin: {{ block.settings.margin }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+
+{% stylesheet %}
+  .block-divider {
+    border: 0;
+    border-top: var(--divider-thickness, 1px) solid rgba(var(--divider-color), 1);
+    margin-block: var(--divider-margin, 16px);
+    width: 100%;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.divider.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "thickness",
+      "label": "t:labels.thickness",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "t:labels.color",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "range",
+      "id": "margin",
+      "label": "t:labels.margin",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.divider.name" }
+  ]
+}
+{% endschema %}

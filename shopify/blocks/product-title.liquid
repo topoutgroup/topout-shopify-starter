@@ -1,0 +1,57 @@
+{% doc %}
+  Renders the title of the product in the closest product context.
+
+  @example
+  {% content_for 'block', type: 'product-title', id: 'product-title' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+  assign tag = block.settings.heading_level | default: 'h1'
+-%}
+
+<{{ tag }}
+  class="product-title"
+  style="--text-align: {{ block.settings.alignment }};"
+  {{ block.shopify_attributes }}
+>
+  {{ product_ref.title | escape }}
+</{{ tag }}>
+
+{% stylesheet %}
+  .product-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    text-align: var(--text-align, left);
+    text-wrap: balance;
+  }
+  h1.product-title { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.1; font-weight: 700; }
+  h2.product-title { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; font-weight: 600; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_title.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "t:labels.heading_level",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "t:labels.alignment",
+      "default": "left"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_title.name" }
+  ]
+}
+{% endschema %}

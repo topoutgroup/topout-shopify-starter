@@ -1,0 +1,129 @@
+{% doc %}
+  Renders the variant picker for the closest product. Uses native form
+  controls in phase 2; a Vue-driven variant picker with live media/price
+  updates lands in phase 5.
+
+  @example
+  {% content_for 'block', type: 'product-variant-picker', id: 'variant-picker' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+  assign selected = product_ref.selected_or_first_available_variant
+-%}
+
+<div class="product-variant-picker" data-component="variant-picker" {{ block.shopify_attributes }}>
+  {%- unless product_ref.has_only_default_variant -%}
+    {%- for option in product_ref.options_with_values -%}
+      <fieldset class="product-variant-picker__option">
+        <legend class="product-variant-picker__legend">
+          <span class="product-variant-picker__name">{{ option.name }}</span>
+          <span class="product-variant-picker__value" data-option-value>{{ option.selected_value | escape }}</span>
+        </legend>
+
+        {%- if block.settings.style == 'swatches' and option.name == 'Color' -%}
+          <div class="product-variant-picker__swatches">
+            {%- for value in option.values -%}
+              <label class="product-variant-picker__swatch">
+                <input
+                  type="radio"
+                  name="option-{{ option.position }}"
+                  value="{{ value | escape }}"
+                  {% if option.selected_value == value %}checked{% endif %}
+                >
+                <span style="background-color: {{ value | downcase | replace: ' ', '' }};" aria-hidden="true"></span>
+                <span class="visually-hidden">{{ value | escape }}</span>
+              </label>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="product-variant-picker__pills">
+            {%- for value in option.values -%}
+              <label class="product-variant-picker__pill">
+                <input
+                  type="radio"
+                  name="option-{{ option.position }}"
+                  value="{{ value | escape }}"
+                  {% if option.selected_value == value %}checked{% endif %}
+                >
+                <span>{{ value | escape }}</span>
+              </label>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </fieldset>
+    {%- endfor -%}
+  {%- endunless -%}
+
+  <input type="hidden" name="id" value="{{ selected.id }}" data-variant-id-input>
+</div>
+
+{% stylesheet %}
+  .product-variant-picker { display: grid; gap: 1rem; }
+  .product-variant-picker__option { border: 0; padding: 0; margin: 0; }
+  .product-variant-picker__legend {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+  }
+  .product-variant-picker__name { font-weight: 600; font-size: 0.875rem; }
+  .product-variant-picker__value { color: var(--color-muted-foreground); font-size: 0.875rem; }
+  .product-variant-picker__pills,
+  .product-variant-picker__swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .product-variant-picker__pill input,
+  .product-variant-picker__swatch input { position: absolute; opacity: 0; pointer-events: none; }
+  .product-variant-picker__pill span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+  .product-variant-picker__pill input:checked + span,
+  .product-variant-picker__pill:hover span {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .product-variant-picker__swatch span:not(.visually-hidden) {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    display: block;
+    cursor: pointer;
+  }
+  .product-variant-picker__swatch input:checked + span {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_variant_picker.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:blocks.product_variant_picker.settings.style.label",
+      "options": [
+        { "value": "pills", "label": "t:blocks.product_variant_picker.settings.style.options.pills" },
+        { "value": "swatches", "label": "t:blocks.product_variant_picker.settings.style.options.swatches" }
+      ],
+      "default": "pills"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_variant_picker.name" }
+  ]
+}
+{% endschema %}

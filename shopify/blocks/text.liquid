@@ -1,0 +1,85 @@
+{% doc %}
+  Renders a text block with configurable style, alignment, and color.
+
+  @example
+  {% content_for 'block', type: 'text', id: 'text-1' %}
+{% enddoc %}
+
+<div
+  class="block-text block-text--{{ block.settings.text_style }}"
+  style="--text-align: {{ block.settings.alignment }}; --text-color: {{ block.settings.color.rgb }};"
+  {{ block.shopify_attributes }}
+>
+  {{ block.settings.text }}
+</div>
+
+{% stylesheet %}
+  .block-text {
+    text-align: var(--text-align, left);
+    color: rgb(var(--text-color));
+    text-wrap: pretty;
+  }
+  .block-text--title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .block-text--subtitle {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .block-text--body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .block-text--caption {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--color-muted-foreground);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.text.name",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "<p>Add your text here</p>"
+    },
+    {
+      "type": "select",
+      "id": "text_style",
+      "label": "t:labels.text_style",
+      "options": [
+        { "value": "title", "label": "t:options.text_style.title" },
+        { "value": "subtitle", "label": "t:options.text_style.subtitle" },
+        { "value": "body", "label": "t:options.text_style.body" },
+        { "value": "caption", "label": "t:options.text_style.caption" }
+      ],
+      "default": "body"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "t:labels.alignment",
+      "default": "left"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "t:labels.color",
+      "default": "#121212"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.text.name" }
+  ]
+}
+{% endschema %}

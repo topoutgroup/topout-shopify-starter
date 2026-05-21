@@ -1,0 +1,37 @@
+{% doc %}
+  Renders the SKU of the selected variant.
+
+  @example
+  {% content_for 'block', type: 'product-sku', id: 'sku' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+  assign variant = product_ref.selected_or_first_available_variant
+-%}
+
+{%- if variant.sku != blank -%}
+  <p class="product-sku" data-component="product-sku" {{ block.shopify_attributes }}>
+    <span class="product-sku__label">{{ 'products.sku' | t }}:</span>
+    <span class="product-sku__value" data-sku-value>{{ variant.sku | escape }}</span>
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-sku {
+    font-size: 0.8125rem;
+    color: var(--color-muted-foreground);
+    margin: 0;
+  }
+  .product-sku__label { font-weight: 600; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_sku.name",
+  "settings": [],
+  "presets": [
+    { "name": "t:blocks.product_sku.name" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,147 @@
+{% doc %}
+  Renders the product's media (images, videos, 3D models) as a gallery
+  with a featured-image area and thumbnails.
+
+  Real interactivity (swap on click, swipe) lands as a Vue island in
+  phase 5; phase 2 ships the markup + a small native click handler.
+
+  @example
+  {% content_for 'block', type: 'product-media', id: 'product-media' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+  assign media_items = product_ref.media
+  assign featured = product_ref.selected_or_first_available_variant.featured_media | default: product_ref.featured_media
+-%}
+
+<div
+  class="product-media"
+  style="--aspect-ratio: {{ block.settings.aspect_ratio_value }};"
+  data-component="product-media"
+  {{ block.shopify_attributes }}
+>
+  <div class="product-media__featured">
+    {%- if featured -%}
+      {%- if featured.media_type == 'video' or featured.media_type == 'external_video' -%}
+        {{ featured | media_tag: image_size: '1600x', autoplay: false, loop: false, controls: true, muted: false }}
+      {%- elsif featured.media_type == 'model' -%}
+        {{ featured | media_tag: image_size: '1600x' }}
+      {%- else -%}
+        {{ featured | image_url: width: 1600 | image_tag:
+          loading: 'eager',
+          fetchpriority: 'high',
+          sizes: '(min-width: 990px) 50vw, 100vw',
+          widths: '400, 600, 800, 1200, 1600, 2000',
+          alt: featured.alt
+        }}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'product-media__placeholder' }}
+    {%- endif -%}
+  </div>
+
+  {%- if media_items.size > 1 and block.settings.show_thumbnails -%}
+    <ul class="product-media__thumbs" role="list">
+      {%- for media in media_items -%}
+        <li>
+          <button type="button" class="product-media__thumb" data-media-id="{{ media.id }}" aria-label="{{ media.alt | default: forloop.index | escape }}">
+            {{ media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', sizes: '100px', alt: media.alt }}
+          </button>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .product-media {
+    display: grid;
+    gap: 1rem;
+  }
+  .product-media__featured {
+    aspect-ratio: var(--aspect-ratio, 1);
+    background: var(--color-muted);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .product-media__featured img,
+  .product-media__featured video,
+  .product-media__featured model-viewer,
+  .product-media__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .product-media__thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .product-media__thumb {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .product-media__thumb:hover,
+  .product-media__thumb[aria-current="true"] {
+    border-color: var(--color-accent);
+  }
+  .product-media__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    const root = document.currentScript && document.currentScript.closest('.product-media');
+    if (!root) return;
+    const featured = root.querySelector('.product-media__featured');
+    root.addEventListener('click', (e) => {
+      const thumb = e.target.closest('.product-media__thumb');
+      if (!thumb || !featured) return;
+      const id = thumb.dataset.mediaId;
+      featured.dispatchEvent(new CustomEvent('media:select', { detail: { id }, bubbles: true }));
+      root.querySelectorAll('.product-media__thumb').forEach((el) => el.setAttribute('aria-current', el === thumb));
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_media.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "aspect_ratio_value",
+      "label": "t:labels.aspect_ratio",
+      "options": [
+        { "value": "1", "label": "1:1" },
+        { "value": "0.75", "label": "3:4" },
+        { "value": "1.5", "label": "3:2" },
+        { "value": "1.78", "label": "16:9" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_thumbnails",
+      "label": "t:blocks.product_media.settings.show_thumbnails.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_media.name" }
+  ]
+}
+{% endschema %}

@@ -30,7 +30,9 @@
     },
     "social": {
       "share_on": "Share on {{ platform }}"
-    }
+    },
+    "product": "product",
+    "products": "products"
   },
   "action": {
     "log_in": "Log in",

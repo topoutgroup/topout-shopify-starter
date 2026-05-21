@@ -1,0 +1,44 @@
+{% doc %}
+  Renders the product description (rich text from the admin).
+
+  @example
+  {% content_for 'block', type: 'product-description', id: 'description' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+-%}
+
+<div class="product-description rte" {{ block.shopify_attributes }}>
+  {{ product_ref.description }}
+</div>
+
+{% stylesheet %}
+  .product-description {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-foreground);
+  }
+  .product-description :where(p, ul, ol) { margin-block: 0.75em; }
+  .product-description :where(ul, ol) { padding-inline-start: 1.5em; }
+  .product-description :where(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .product-description :where(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_description.name",
+  "settings": [],
+  "presets": [
+    { "name": "t:blocks.product_description.name" }
+  ]
+}
+{% endschema %}

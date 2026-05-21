@@ -1,0 +1,25 @@
+{% doc %}
+  Renders the @app block target — a passthrough that allows merchants to
+  insert any installed Shopify app block at this position.
+
+  @example
+  {% content_for 'block', type: 'apps', id: 'apps-1' %}
+{% enddoc %}
+
+<div class="block-apps" {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .block-apps { display: block; width: 100%; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.apps.name",
+  "blocks": [{ "type": "@app" }],
+  "presets": [
+    { "name": "t:blocks.apps.name" }
+  ]
+}
+{% endschema %}

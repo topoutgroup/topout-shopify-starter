@@ -99,13 +99,126 @@
     "header": {
       "name": "Header",
       "settings": {
-        "paragraph": "Header settings will move into blocks in phase 2."
+        "paragraph": "Header settings will move into blocks in phase 3."
       }
     },
     "footer": {
       "name": "Footer",
       "settings": {
-        "paragraph": "Footer settings will move into blocks in phase 2."
+        "paragraph": "Footer settings will move into blocks in phase 3."
+      }
+    }
+  },
+  "blocks": {
+    "text": { "name": "Text" },
+    "heading": { "name": "Heading" },
+    "button": { "name": "Button" },
+    "image": { "name": "Image" },
+    "spacer": { "name": "Spacer" },
+    "divider": { "name": "Divider" },
+    "icon": {
+      "name": "Icon",
+      "settings": {
+        "name": {
+          "label": "Icon name",
+          "info": "Looks for assets/icon-{name}.svg"
+        }
+      }
+    },
+    "group": {
+      "name": "Group",
+      "presets": {
+        "column": "Column",
+        "row": "Row"
+      }
+    },
+    "apps": {
+      "name": "Apps"
+    },
+    "vue_island": {
+      "name": "Vue island",
+      "settings": {
+        "paragraph": {
+          "content": "Mounts a Vue 3 component (registered in src/main.ts) at this position. The runtime ships in phase 5."
+        },
+        "component": {
+          "label": "Component name",
+          "info": "Matches a key registered in the Vue island registry, e.g. CartDrawer, ProductForm."
+        },
+        "props_json": {
+          "label": "Props (JSON)",
+          "info": "Forwarded to the component as data-props. Must be valid JSON."
+        },
+        "fallback_html": "Fallback HTML"
+      }
+    },
+    "price": {
+      "name": "Price",
+      "settings": {
+        "show_compare_at": { "label": "Show compare-at price" },
+        "show_unit_price": { "label": "Show unit price" },
+        "show_badges": { "label": "Show sale / sold-out badges" }
+      }
+    },
+    "product_title": { "name": "Product title" },
+    "product_price": { "name": "Product price" },
+    "product_media": {
+      "name": "Product media",
+      "settings": {
+        "show_thumbnails": { "label": "Show thumbnails" }
+      }
+    },
+    "product_variant_picker": {
+      "name": "Variant picker",
+      "settings": {
+        "style": {
+          "label": "Style",
+          "options": {
+            "pills": "Pills",
+            "swatches": "Swatches (for Color option)"
+          }
+        }
+      }
+    },
+    "product_buy_buttons": {
+      "name": "Buy buttons",
+      "settings": {
+        "show_quantity": { "label": "Show quantity selector" },
+        "show_dynamic_checkout": { "label": "Show dynamic checkout (Shop Pay, etc.)" }
+      }
+    },
+    "product_description": { "name": "Product description" },
+    "product_vendor": {
+      "name": "Product vendor",
+      "settings": {
+        "link_to_vendor": { "label": "Link to vendor's collection" }
+      }
+    },
+    "product_sku": { "name": "Product SKU" },
+    "product_inventory": {
+      "name": "Product inventory",
+      "settings": {
+        "low_stock_threshold": { "label": "Low stock threshold" }
+      }
+    },
+    "product_card": {
+      "name": "Product card",
+      "settings": {
+        "product": {
+          "info": "Leave empty to use the product from the surrounding context (e.g. inside a featured-product section)."
+        },
+        "show_vendor": { "label": "Show vendor" }
+      }
+    },
+    "collection_card": {
+      "name": "Collection card",
+      "settings": {
+        "image": {
+          "label": "Override image",
+          "info": "Falls back to the collection's featured image."
+        },
+        "show_product_count": { "label": "Show product count" },
+        "cta_label": { "label": "CTA label" }
       }
     }
   },
@@ -114,17 +227,38 @@
     "text_style": "Text style",
     "alignment": "Alignment",
     "padding": "Padding",
+    "padding_block": "Vertical padding",
+    "padding_inline": "Horizontal padding",
+    "gap": "Gap",
+    "justify": "Justify",
     "layout_direction": "Layout direction",
     "background": "Background",
     "image": "Image",
     "link": "Link",
-    "heading": "Heading"
+    "heading": "Heading",
+    "heading_level": "Heading level",
+    "label": "Label",
+    "style": "Style",
+    "color": "Color",
+    "alt_text": "Alt text",
+    "aspect_ratio": "Aspect ratio",
+    "open_in_new_tab": "Open in new tab",
+    "size": "Size",
+    "thickness": "Thickness",
+    "margin": "Margin",
+    "collection": "Collection",
+    "product": "Product"
   },
   "options": {
     "alignment": {
       "left": "Left",
       "center": "Center",
-      "right": "Right"
+      "right": "Right",
+      "start": "Start",
+      "end": "End",
+      "stretch": "Stretch",
+      "between": "Space between",
+      "around": "Space around"
     },
     "direction": {
       "horizontal": "Horizontal",
@@ -133,7 +267,21 @@
     "text_style": {
       "title": "Title",
       "subtitle": "Subtitle",
+      "body": "Body",
+      "caption": "Caption",
       "normal": "Body"
+    },
+    "button_style": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "link": "Link"
+    },
+    "aspect": {
+      "natural": "Natural",
+      "square": "Square (1:1)",
+      "portrait": "Portrait (3:4)",
+      "landscape": "Landscape (3:2)",
+      "wide": "Wide (16:9)"
     },
     "full": "Full width",
     "narrow": "Narrow"
@@ -144,6 +292,8 @@
     "row": "Row",
     "column": "Column",
     "layout": "Layout",
-    "custom_section": "Custom section"
+    "custom_section": "Custom section",
+    "product": "product",
+    "products": "products"
   }
 }

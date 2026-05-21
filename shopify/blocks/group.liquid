@@ -1,0 +1,126 @@
+{% doc %}
+  Renders a group of nested theme blocks (@theme) in a configurable
+  flex direction with gap, padding, and alignment controls.
+
+  @example
+  {% content_for 'block', type: 'group', id: 'group-1' %}
+{% enddoc %}
+
+<div
+  class="block-group block-group--{{ block.settings.layout_direction }}"
+  style="
+    --gap: {{ block.settings.gap }}px;
+    --padding-block: {{ block.settings.padding_block }}px;
+    --padding-inline: {{ block.settings.padding_inline }}px;
+    --alignment: {{ block.settings.alignment }};
+    --justify: {{ block.settings.justify }};
+  "
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .block-group {
+    display: flex;
+    gap: var(--gap, 16px);
+    padding-block: var(--padding-block, 0);
+    padding-inline: var(--padding-inline, 0);
+    width: 100%;
+  }
+  .block-group--horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: var(--alignment, center);
+    justify-content: var(--justify, flex-start);
+  }
+  .block-group--vertical {
+    flex-direction: column;
+    align-items: var(--alignment, stretch);
+    justify-content: var(--justify, flex-start);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.group.name",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout_direction",
+      "label": "t:labels.layout_direction",
+      "default": "vertical",
+      "options": [
+        { "value": "vertical", "label": "t:options.direction.vertical" },
+        { "value": "horizontal", "label": "t:options.direction.horizontal" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:labels.gap",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.alignment",
+      "default": "flex-start",
+      "options": [
+        { "value": "flex-start", "label": "t:options.alignment.start" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "flex-end", "label": "t:options.alignment.end" },
+        { "value": "stretch", "label": "t:options.alignment.stretch" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "justify",
+      "label": "t:labels.justify",
+      "default": "flex-start",
+      "options": [
+        { "value": "flex-start", "label": "t:options.alignment.start" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "flex-end", "label": "t:options.alignment.end" },
+        { "value": "space-between", "label": "t:options.alignment.between" },
+        { "value": "space-around", "label": "t:options.alignment.around" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_block",
+      "label": "t:labels.padding_block",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_inline",
+      "label": "t:labels.padding_inline",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.group.presets.column",
+      "settings": { "layout_direction": "vertical" }
+    },
+    {
+      "name": "t:blocks.group.presets.row",
+      "settings": { "layout_direction": "horizontal" }
+    }
+  ]
+}
+{% endschema %}

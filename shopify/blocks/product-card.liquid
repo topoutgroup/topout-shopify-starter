@@ -1,0 +1,100 @@
+{% doc %}
+  Renders a single product card (image + title + price + optional quick add).
+  Phase 3 collection grid section composes these.
+
+  @example
+  {% content_for 'block', type: 'product-card', id: 'card-1' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = all_products[block.settings.product]
+  if product_ref == empty or product_ref == nil
+    assign product_ref = closest.product
+  endif
+-%}
+
+{%- if product_ref -%}
+  <article class="product-card" {{ block.shopify_attributes }}>
+    <a class="product-card__media" href="{{ product_ref.url }}" style="--aspect-ratio: {{ block.settings.aspect }};">
+      {%- if product_ref.featured_image -%}
+        {{ product_ref.featured_image | image_url: width: 800 | image_tag:
+          loading: 'lazy',
+          sizes: '(min-width: 768px) 33vw, 50vw',
+          widths: '300, 400, 600, 800, 1000',
+          alt: product_ref.featured_image.alt | default: product_ref.title,
+          class: 'product-card__img'
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+      {%- endif -%}
+    </a>
+
+    <div class="product-card__body">
+      <h3 class="product-card__title">
+        <a href="{{ product_ref.url }}">{{ product_ref.title | escape }}</a>
+      </h3>
+
+      {%- if block.settings.show_vendor and product_ref.vendor != blank -%}
+        <p class="product-card__vendor">{{ product_ref.vendor | escape }}</p>
+      {%- endif -%}
+
+      {%- render 'price', product: product_ref, show_unit_price: false, show_badges: false -%}
+    </div>
+  </article>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-card { display: grid; gap: 0.75rem; }
+  .product-card__media {
+    aspect-ratio: var(--aspect-ratio, 1);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-muted);
+    display: block;
+  }
+  .product-card__img,
+  .product-card__placeholder {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 250ms ease;
+  }
+  .product-card:hover .product-card__img { transform: scale(1.04); }
+  .product-card__body { display: grid; gap: 0.25rem; }
+  .product-card__title { font-size: 1rem; margin: 0; font-weight: 500; line-height: 1.3; }
+  .product-card__title a { color: inherit; text-decoration: none; }
+  .product-card__title a:hover { color: var(--color-accent); }
+  .product-card__vendor { color: var(--color-muted-foreground); font-size: 0.8125rem; margin: 0; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_card.name",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:labels.product",
+      "info": "t:blocks.product_card.settings.product.info"
+    },
+    {
+      "type": "select",
+      "id": "aspect",
+      "label": "t:labels.aspect_ratio",
+      "options": [
+        { "value": "1", "label": "1:1" },
+        { "value": "0.75", "label": "3:4" },
+        { "value": "1.5", "label": "3:2" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "t:blocks.product_card.settings.show_vendor.label",
+      "default": false
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_card.name" }
+  ]
+}
+{% endschema %}

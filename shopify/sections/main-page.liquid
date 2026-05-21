@@ -4,6 +4,10 @@
       <h1 class="main-page__title">{{ page.title | escape }}</h1>
     {%- endif -%}
     <div class="main-page__content rte">{{ page.content }}</div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="main-page__apps">{% content_for 'blocks' %}</div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -26,6 +30,9 @@
   "settings": [
     { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
     { "type": "checkbox", "id": "show_title", "label": "t:sections.main_page.settings.show_title.label", "default": true }
+  ],
+  "blocks": [
+    { "type": "@app" }
   ]
 }
 {% endschema %}

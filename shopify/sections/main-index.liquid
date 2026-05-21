@@ -7,6 +7,10 @@
     {%- if section.settings.cta_label != blank -%}
       <a href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}" class="button button--primary">{{ section.settings.cta_label | escape }}</a>
     {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="main-index__apps">{% content_for 'blocks' %}</div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -38,6 +42,9 @@
     { "type": "text", "id": "subheading", "label": "t:labels.subheading" },
     { "type": "text", "id": "cta_label", "label": "t:labels.label", "default": "Shop now" },
     { "type": "url", "id": "cta_link", "label": "t:labels.link" }
+  ],
+  "blocks": [
+    { "type": "@app" }
   ]
 }
 {% endschema %}

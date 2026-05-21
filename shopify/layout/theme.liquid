@@ -28,6 +28,9 @@
     {%- render 'color-schemes' -%}
     {%- render 'vite-tags' -%}
 
+    <link rel="stylesheet" href="{{ 'custom.css' | asset_url }}">
+    <script src="{{ 'custom.js' | asset_url }}" defer="defer"></script>
+
     <script>
       window.Shopify = window.Shopify || {};
       window.Shopify.routes = {

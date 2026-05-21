@@ -1,0 +1,25 @@
+/**
+ * custom.css — your scratch stylesheet for theme customizations.
+ *
+ * Loaded after the Vite bundle's CSS so any rule here overrides
+ * theme defaults. Use it for one-off design tweaks, brand-specific
+ * adjustments, or per-section overrides without editing /src/css/.
+ *
+ * CSS custom properties exposed by the theme:
+ *
+ *   --color-background, --color-foreground, --color-muted,
+ *   --color-muted-foreground, --color-accent, --color-accent-foreground,
+ *   --color-border, --color-ring, --color-success, --color-warning,
+ *   --color-danger
+ *
+ *   --font-sans, --font-heading
+ *   --radius-sm, --radius-md, --radius-lg
+ *   --page-width, --section-spacing, --container-padding
+ *
+ * Example:
+ *
+ *   .button {
+ *     letter-spacing: 0.05em;
+ *     text-transform: uppercase;
+ *   }
+ */

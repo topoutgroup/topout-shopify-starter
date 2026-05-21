@@ -286,6 +286,16 @@
     },
     "metaobject": { "name": "Metaobject" },
     "apps": { "name": "Apps" },
+    "custom_liquid": {
+      "name": "Custom Liquid",
+      "settings": {
+        "custom_liquid": {
+          "label": "Liquid code",
+          "info": "Add Liquid, HTML, or app blocks. Use {% raw %}{{ ... }}{% endraw %} and {% raw %}{% ... %}{% endraw %} freely."
+        },
+        "max_width": { "label": "Max width" }
+      }
+    },
     "main_customer_account": {
       "name": "Account dashboard",
       "settings": {

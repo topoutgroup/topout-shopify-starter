@@ -1,0 +1,83 @@
+<section
+  class="custom-liquid color-{{ section.settings.color_scheme }}"
+  style="
+    --padding-block: {{ section.settings.padding_block }}px;
+    --padding-inline: {{ section.settings.padding_inline }}px;
+    --max-width: {{ section.settings.max_width }}px;
+  "
+>
+  <div class="custom-liquid__inner">
+    {{ section.settings.custom_liquid }}
+  </div>
+</section>
+
+{% stylesheet %}
+  .custom-liquid {
+    background: var(--background);
+    color: var(--foreground);
+    padding: var(--padding-block, 0) var(--padding-inline, 0);
+  }
+  .custom-liquid__inner {
+    max-width: var(--max-width, 1280px);
+    margin-inline: auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.custom_liquid.name",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "custom_liquid",
+      "label": "t:sections.custom_liquid.settings.custom_liquid.label",
+      "info": "t:sections.custom_liquid.settings.custom_liquid.info"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "t:sections.custom_liquid.settings.max_width.label",
+      "min": 400,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1280
+    },
+    {
+      "type": "range",
+      "id": "padding_block",
+      "label": "t:labels.padding_block",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_inline",
+      "label": "t:labels.padding_inline",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.custom_liquid.name",
+      "settings": {
+        "custom_liquid": "<p>Paste Liquid, HTML, or app block tags here.</p>"
+      }
+    }
+  ]
+}
+{% endschema %}

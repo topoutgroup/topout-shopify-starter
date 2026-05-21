@@ -122,6 +122,10 @@
         </div>
       </div>
     {%- endpaginate -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="main-collection__apps">{% content_for 'blocks' %}</div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -209,6 +213,9 @@
       ],
       "default": "2"
     }
+  ],
+  "blocks": [
+    { "type": "@app" }
   ]
 }
 {% endschema %}

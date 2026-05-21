@@ -82,6 +82,10 @@
         </footer>
       </form>
     {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="main-cart__apps">{% content_for 'blocks' %}</div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -126,6 +130,9 @@
   "tag": "section",
   "settings": [
     { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    { "type": "@app" }
   ]
 }
 {% endschema %}

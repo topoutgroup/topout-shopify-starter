@@ -38,29 +38,71 @@ See `AGENTS.md` (also linked as `CLAUDE.md` and `copilot-instructions.md`) for t
 ```
 .
 ├── shopify/             # Theme directory (push target)
-│   ├── assets/          # Vite output + static assets (gitignored except *static*)
-│   ├── blocks/          # Theme blocks — phase 2
+│   ├── assets/          # Vite build output + static assets
+│   │   ├── custom.js    # Your scratch file for theme behavior
+│   │   └── custom.css   # Your scratch stylesheet
+│   ├── blocks/          # Theme blocks (atomic, product-*, collection-*, b2b-*)
 │   ├── config/          # Settings schema + data
 │   ├── layout/          # theme.liquid
 │   ├── locales/         # en.default.json + en.default.schema.json
-│   ├── sections/        # Modular sections (group files added phase 3)
+│   ├── sections/        # Sections + section groups + custom-liquid
 │   ├── snippets/        # Reusable liquid + auto-generated vite-tags.liquid
-│   └── templates/       # JSON templates
-├── src/                 # Frontend source
+│   └── templates/       # JSON templates (customers/, metaobject/, *.b2b.json)
+├── src/                 # Frontend source (Vue islands)
+│   ├── components/      # Vue components mounted via <vue-island>
+│   ├── stores/          # Pinia stores (cart, ui, search)
+│   ├── lib/             # cart AJAX client, predictive search, event bus
+│   ├── types/           # TypeScript types
 │   ├── css/main.css     # Tailwind v4 entry with @theme tokens
-│   └── main.ts          # Vite entry, will host Vue island registry — phase 5
+│   ├── islands.ts       # Custom-element + lazy registry
+│   └── main.ts          # Vite entry — exposes window.theme
 ├── vite.config.ts
 ├── tsconfig.json
 └── eslint.config.js
 ```
 
-## Roadmap
+## Extending the theme without touching `src/`
+
+Three drop-in surfaces let you add functionality without editing any of the framework code.
+
+### 1. `shopify/assets/custom.js` and `custom.css`
+
+Loaded after the Vite bundle. Use these for one-off behavior and CSS overrides. The full `window.theme` API is documented at the top of `custom.js`. Examples:
+
+```js
+document.addEventListener('theme:ready', () => {
+  theme.on('cart:updated', () => {
+    window.dataLayer?.push({ event: 'cart_updated', count: theme.cart.store.itemCount })
+  })
+
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-add-to-cart]')
+    if (!btn) return
+    e.preventDefault()
+    await theme.cart.add({ id: parseInt(btn.dataset.variantId), quantity: 1 })
+  })
+})
+```
+
+Available events: `cart:open|close|updated`, `search:open|close`, `menu:open|close`. A `theme:ready` DOM event fires once the runtime has booted.
+
+### 2. Custom Liquid section
+
+Add a "Custom Liquid" section anywhere via the theme editor and paste Liquid, HTML, or app embed code directly. Useful for merchant-driven landing-page snippets, ad-hoc third-party widgets, or rapid prototyping.
+
+### 3. App extensions
+
+Every commerce-facing section accepts `@app` blocks (`main-product`, `main-collection`, `main-cart`, `main-search`, `main-index`, `main-page`, `rich-text`, `image-with-text`, `metaobject`). Apps with theme app extensions can drop blocks into these surfaces from the merchant's Shopify admin without code changes. The `apps` section also exists as a dedicated drop-anywhere passthrough.
+
+App embeds (floating widgets, scripts injected at `</body>`) work automatically with section groups via `{{ content_for_header }}` and Shopify's built-in app-block injection.
+
+## Architecture phases
 
 - **Phase 1** ✓ Foundation — Vite, Tailwind v4, modernized layout, color schemes, settings, locales
-- **Phase 2** Theme blocks library — atomic blocks (text, image, button, group, product-*, collection-*)
-- **Phase 3** Sections — populate empty `main-*`, add header/footer/aside section groups, merchandising sections
-- **Phase 4** Customer accounts (JSON conversion), metaobject templates, B2B blocks
-- **Phase 5** Vue islands — Pinia store, cart drawer, predictive search, product form, B2B quick-order
+- **Phase 2** ✓ Theme blocks library — atomic blocks, product-* blocks, collection-card
+- **Phase 3** ✓ Sections — populated `main-*`, header/footer/aside section groups, merchandising
+- **Phase 4** ✓ Customer accounts (JSON), metaobject templates, B2B blocks
+- **Phase 5** ✓ Vue islands — Pinia stores, cart drawer, predictive search, product form, B2B quick-order
 
 ## License
 

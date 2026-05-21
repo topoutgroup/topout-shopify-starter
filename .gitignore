@@ -19,6 +19,8 @@ node_modules/
 shopify/assets/*
 !shopify/assets/*static*
 !shopify/assets/.gitkeep
+!shopify/assets/custom.js
+!shopify/assets/custom.css
 shopify/assets/.vite/
 
 # Note: shopify/snippets/vite-tags.liquid is committed as a placeholder and

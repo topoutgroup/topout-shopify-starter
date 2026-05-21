@@ -1,14 +1,75 @@
-{%- comment -%} Placeholder. Populated in phase 3. {%- endcomment -%}
-<section class="main-product" style="padding: var(--section-spacing) var(--container-padding);">
-  <div style="max-width: var(--page-width); margin-inline: auto;">
-    <p>{{ 'main-product' | replace: 'main-', '' | replace: '-', ' ' | capitalize }} placeholder &mdash; populated in phase 3.</p>
+<section
+  class="main-product color-{{ section.settings.color_scheme }}"
+  data-component="main-product"
+  data-product='{{ product | json | escape }}'
+>
+  <div class="main-product__inner">
+    <div class="main-product__media">
+      {% content_for 'block', type: 'product-media', id: 'media' %}
+    </div>
+
+    <div class="main-product__info">
+      {% content_for 'blocks' %}
+    </div>
   </div>
 </section>
 
+{% stylesheet %}
+  .main-product {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .main-product__inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: var(--section-spacing) var(--container-padding);
+  }
+  @media (min-width: 990px) {
+    .main-product__inner {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+  .main-product__info {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    position: sticky;
+    top: calc(64px + 1rem);
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
-  "name": "main-product",
+  "name": "t:sections.main_product.name",
   "tag": "section",
-  "settings": []
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "product-title" },
+      { "type": "product-vendor" },
+      { "type": "product-price" },
+      { "type": "product-variant-picker" },
+      { "type": "product-buy-buttons" },
+      { "type": "product-inventory" },
+      { "type": "product-sku" },
+      { "type": "product-description" }
+    ]
+  }
 }
 {% endschema %}

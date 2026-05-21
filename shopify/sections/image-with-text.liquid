@@ -1,0 +1,101 @@
+<section
+  class="image-with-text color-{{ section.settings.color_scheme }} image-with-text--{{ section.settings.layout }}"
+  style="--aspect-ratio: {{ section.settings.aspect_ratio }};"
+>
+  <div class="image-with-text__inner">
+    <div class="image-with-text__media">
+      {%- if section.settings.image -%}
+        {{ section.settings.image | image_url: width: 1600 | image_tag:
+          loading: 'lazy',
+          sizes: '(min-width: 768px) 50vw, 100vw',
+          widths: '400, 600, 800, 1200, 1600',
+          alt: section.settings.image.alt | default: section.settings.heading
+        }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'image-with-text__placeholder' }}
+      {%- endif -%}
+    </div>
+
+    <div class="image-with-text__content">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .image-with-text {
+    background: var(--background);
+    color: var(--foreground);
+    padding: var(--section-spacing) var(--container-padding);
+  }
+  .image-with-text__inner {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+  @media (min-width: 768px) {
+    .image-with-text__inner { grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .image-with-text--text-first .image-with-text__media { order: 2; }
+  }
+  .image-with-text__media {
+    aspect-ratio: var(--aspect-ratio, 1);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--muted);
+  }
+  .image-with-text__media img,
+  .image-with-text__media .image-with-text__placeholder {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .image-with-text__content { display: grid; gap: 1rem; align-content: center; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.image_with_text.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "t:labels.aspect_ratio",
+      "options": [
+        { "value": "1", "label": "1:1" },
+        { "value": "0.75", "label": "3:4" },
+        { "value": "1.5", "label": "3:2" },
+        { "value": "1.78", "label": "16:9" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.image_with_text.settings.layout.label",
+      "options": [
+        { "value": "image-first", "label": "t:sections.image_with_text.settings.layout.options.image_first" },
+        { "value": "text-first", "label": "t:sections.image_with_text.settings.layout.options.text_first" }
+      ],
+      "default": "image-first"
+    }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_with_text.name",
+      "blocks": [
+        { "type": "heading", "settings": { "heading": "Image with text" } },
+        { "type": "text", "settings": { "text": "<p>Pair an eye-catching image with descriptive copy.</p>" } },
+        { "type": "button" }
+      ]
+    }
+  ]
+}
+{% endschema %}

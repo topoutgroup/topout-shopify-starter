@@ -1,0 +1,25 @@
+<section class="apps-section">
+  <div class="apps-section__inner">
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .apps-section {
+    padding: var(--section-spacing) var(--container-padding);
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .apps-section__inner { max-width: var(--page-width); margin-inline: auto; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.apps.name",
+  "tag": "section",
+  "blocks": [{ "type": "@app" }],
+  "presets": [
+    { "name": "t:sections.apps.name" }
+  ]
+}
+{% endschema %}

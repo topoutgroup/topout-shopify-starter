@@ -1,0 +1,73 @@
+<section class="collapsible color-{{ section.settings.color_scheme }}">
+  <div class="collapsible__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="collapsible__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    <div class="collapsible__list">
+      {%- for block in section.blocks -%}
+        <details class="collapsible__item" {{ block.shopify_attributes }} {% if forloop.first and section.settings.open_first %}open{% endif %}>
+          <summary class="collapsible__summary">
+            <span>{{ block.settings.heading | escape }}</span>
+            {% render 'icon', name: 'plus', size: 18 %}
+          </summary>
+          <div class="collapsible__content rte">{{ block.settings.content }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .collapsible {
+    background: var(--background);
+    color: var(--foreground);
+    padding: var(--section-spacing) var(--container-padding);
+  }
+  .collapsible__inner { max-width: 760px; margin-inline: auto; display: grid; gap: 1.5rem; }
+  .collapsible__heading { font-family: var(--font-heading); font-size: clamp(1.5rem, 3vw, 2.25rem); margin: 0; text-align: center; }
+  .collapsible__list { display: grid; gap: 0.75rem; }
+  .collapsible__item { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+  .collapsible__summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .collapsible__summary::-webkit-details-marker { display: none; }
+  .collapsible__item[open] .collapsible__summary { background: var(--muted); }
+  .collapsible__content { padding: 0 1.25rem 1.25rem; color: var(--muted-foreground); }
+  .collapsible__content :where(p, ul, ol) { margin-block: 0.75em; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.collapsible.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Frequently asked" },
+    { "type": "checkbox", "id": "open_first", "label": "t:sections.collapsible.settings.open_first.label", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "t:sections.collapsible.blocks.row.name",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Frequently asked question" },
+        { "type": "richtext", "id": "content", "label": "t:labels.content", "default": "<p>Answer goes here.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collapsible.name",
+      "blocks": [{ "type": "row" }, { "type": "row" }, { "type": "row" }]
+    }
+  ]
+}
+{% endschema %}

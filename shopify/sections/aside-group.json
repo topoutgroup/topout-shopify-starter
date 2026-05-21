@@ -1,0 +1,15 @@
+{
+  "name": "t:sections.aside_group.name",
+  "type": "aside",
+  "sections": {
+    "cart-drawer": {
+      "type": "cart-drawer",
+      "settings": { "color_scheme": "scheme-1" }
+    },
+    "search-drawer": {
+      "type": "search-drawer",
+      "settings": { "color_scheme": "scheme-1" }
+    }
+  },
+  "order": ["cart-drawer", "search-drawer"]
+}

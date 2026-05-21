@@ -43,16 +43,14 @@
       {{ 'general.accessibility.skip_to_content' | t }}
     </a>
 
-    {%- comment -%} TODO phase 3: swap to {% sections 'header-group' %} {%- endcomment -%}
-    {% section 'header' %}
+    {% sections 'header-group' %}
 
     <main id="main-content" role="main" tabindex="-1">
       {{ content_for_layout }}
     </main>
 
-    {%- comment -%} TODO phase 3: swap to {% sections 'footer-group' %} {%- endcomment -%}
-    {% section 'footer' %}
+    {% sections 'footer-group' %}
 
-    {%- comment -%} TODO phase 3: {% sections 'aside-group' %} for cart drawer, search drawer {%- endcomment -%}
+    {% sections 'aside-group' %}
   </body>
 </html>

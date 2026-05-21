@@ -1,0 +1,99 @@
+<div
+  class="announcement-bar color-{{ section.settings.color_scheme }}"
+  data-component="announcement-bar"
+  style="--align: {{ section.settings.alignment }};"
+>
+  {%- if section.blocks.size > 0 -%}
+    <div class="announcement-bar__track">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'message' -%}
+            <div class="announcement-bar__item" {{ block.shopify_attributes }}>
+              <p>
+                {%- if block.settings.link != blank -%}
+                  <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
+                {%- else -%}
+                  {{ block.settings.text | escape }}
+                {%- endif -%}
+              </p>
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .announcement-bar {
+    width: 100%;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    text-align: var(--align, center);
+    overflow: hidden;
+  }
+  .announcement-bar__track {
+    display: flex;
+    justify-content: var(--align, center);
+    padding: 0.5rem var(--container-padding);
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
+  .announcement-bar__item p { margin: 0; }
+  .announcement-bar__item a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.announcement_bar.name",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.alignment",
+      "options": [
+        { "value": "flex-start", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "flex-end", "label": "t:options.alignment.right" }
+      ],
+      "default": "center"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "t:sections.announcement_bar.blocks.message.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "Free shipping on orders over $50"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.announcement_bar.name",
+      "blocks": [{ "type": "message" }]
+    }
+  ]
+}
+{% endschema %}

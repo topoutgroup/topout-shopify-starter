@@ -1,14 +1,109 @@
-{%- comment -%} Placeholder. Populated in phase 3. {%- endcomment -%}
-<section class="main-list-collections" style="padding: var(--section-spacing) var(--container-padding);">
-  <div style="max-width: var(--page-width); margin-inline: auto;">
-    <p>{{ 'main-list-collections' | replace: 'main-', '' | replace: '-', ' ' | capitalize }} placeholder &mdash; populated in phase 3.</p>
+<section class="main-list-collections color-{{ section.settings.color_scheme }}">
+  <div class="main-list-collections__inner">
+    {%- if section.settings.show_title -%}
+      <h1 class="main-list-collections__title">{{ 'collections.title' | t }}</h1>
+    {%- endif -%}
+
+    {%- paginate collections by section.settings.per_page -%}
+      {%- liquid
+        assign collections_list = collections | sort: section.settings.sort_by
+      -%}
+
+      <ul class="main-list-collections__grid" style="--columns: {{ section.settings.columns }};" role="list">
+        {%- for c in collections_list -%}
+          {%- if c.products_count > 0 or section.settings.show_empty -%}
+            <li>
+              <a class="collection-card" href="{{ c.url }}">
+                <div class="collection-card__image" style="--aspect-ratio: 1;">
+                  {%- if c.featured_image -%}
+                    {{ c.featured_image | image_url: width: 1200 | image_tag:
+                      loading: 'lazy',
+                      sizes: '(min-width: 768px) 33vw, 100vw',
+                      widths: '300, 600, 900, 1200',
+                      alt: c.title,
+                      class: 'collection-card__img'
+                    }}
+                  {%- else -%}
+                    {{ 'collection-1' | placeholder_svg_tag: 'collection-card__placeholder' }}
+                  {%- endif -%}
+                </div>
+                <div class="collection-card__body">
+                  <h3 class="collection-card__title">{{ c.title | escape }}</h3>
+                  <p class="collection-card__count">{{ c.products_count }} {{ c.products_count | pluralize: 'general.product', 'general.products' | t }}</p>
+                </div>
+              </a>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="main-list-collections__pagination" aria-label="{{ 'general.pagination.label' | t }}">
+          {{ paginate | default_pagination }}
+        </nav>
+      {%- endif -%}
+    {%- endpaginate -%}
   </div>
 </section>
 
+{% stylesheet %}
+  .main-list-collections { background: var(--background); color: var(--foreground); }
+  .main-list-collections__inner {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: var(--section-spacing) var(--container-padding);
+  }
+  .main-list-collections__title { font-family: var(--font-heading); font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0 0 2rem; }
+  .main-list-collections__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  @media (min-width: 768px) {
+    .main-list-collections__grid { grid-template-columns: repeat(var(--columns, 3), 1fr); }
+  }
+  .main-list-collections__pagination { margin-top: 3rem; display: flex; justify-content: center; gap: 0.5rem; }
+{% endstylesheet %}
+
 {% schema %}
 {
-  "name": "main-list-collections",
+  "name": "t:sections.main_list_collections.name",
   "tag": "section",
-  "settings": []
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "show_title", "label": "t:sections.main_list_collections.settings.show_title.label", "default": true },
+    { "type": "checkbox", "id": "show_empty", "label": "t:sections.main_list_collections.settings.show_empty.label", "default": false },
+    {
+      "type": "range",
+      "id": "per_page",
+      "label": "t:sections.main_list_collections.settings.per_page.label",
+      "min": 6,
+      "max": 30,
+      "step": 3,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:sections.main_list_collections.settings.columns.label",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "sort_by",
+      "label": "t:sections.main_list_collections.settings.sort_by.label",
+      "options": [
+        { "value": "title", "label": "Alphabetical" },
+        { "value": "products_count", "label": "Product count" }
+      ],
+      "default": "title"
+    }
+  ]
 }
 {% endschema %}

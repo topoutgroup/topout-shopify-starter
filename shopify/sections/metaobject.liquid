@@ -1,0 +1,64 @@
+<section class="metaobject color-{{ section.settings.color_scheme }}">
+  <div class="metaobject__inner">
+    {%- if metaobject != nil -%}
+      {%- if metaobject.image -%}
+        <div class="metaobject__media">
+          {{ metaobject.image.value | image_url: width: 1600 | image_tag:
+            loading: 'eager',
+            sizes: '100vw',
+            widths: '600, 900, 1200, 1800',
+            alt: metaobject.title.value | default: metaobject.type | escape
+          }}
+        </div>
+      {%- endif -%}
+
+      {%- if metaobject.title.value -%}
+        <h1 class="metaobject__title">{{ metaobject.title.value | escape }}</h1>
+      {%- endif -%}
+
+      {%- if metaobject.summary.value -%}
+        <div class="metaobject__summary rte">{{ metaobject.summary }}</div>
+      {%- endif -%}
+
+      {%- if metaobject.body.value -%}
+        <div class="metaobject__body rte">{{ metaobject.body }}</div>
+      {%- endif -%}
+
+      {% content_for 'blocks' %}
+    {%- else -%}
+      <p class="metaobject__empty">{{ 'sections.metaobject.empty' | t | default: 'No metaobject record found.' }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .metaobject {
+    background: var(--background);
+    color: var(--foreground);
+    padding: var(--section-spacing) var(--container-padding);
+  }
+  .metaobject__inner { max-width: 800px; margin-inline: auto; display: grid; gap: 1.5rem; }
+  .metaobject__media img { width: 100%; height: auto; border-radius: var(--radius-md); }
+  .metaobject__title { font-family: var(--font-heading); font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 0; }
+  .metaobject__summary { font-size: 1.125rem; color: var(--muted-foreground); }
+  .metaobject__body { font-size: 1.0625rem; line-height: 1.7; }
+  .metaobject__body :where(p, ul, ol) { margin-block: 1em; }
+  .metaobject__empty { color: var(--muted-foreground); text-align: center; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.metaobject.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
+  ],
+  "presets": [
+    { "name": "t:sections.metaobject.name" }
+  ]
+}
+{% endschema %}

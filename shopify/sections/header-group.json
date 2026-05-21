@@ -1,0 +1,32 @@
+{
+  "name": "t:sections.header_group.name",
+  "type": "header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "message-1": {
+          "type": "message",
+          "settings": {
+            "text": "Free shipping on orders over $50"
+          }
+        }
+      },
+      "block_order": ["message-1"],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "alignment": "center"
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "menu": "main-menu",
+        "sticky": true,
+        "show_search": true
+      }
+    }
+  },
+  "order": ["announcement-bar", "header"]
+}

@@ -96,18 +96,196 @@
     }
   },
   "sections": {
+    "header_group": { "name": "Header" },
+    "footer_group": { "name": "Footer" },
+    "aside_group": { "name": "Aside (drawers)" },
     "header": {
       "name": "Header",
       "settings": {
-        "paragraph": "Header settings will move into blocks in phase 3."
+        "logo": {
+          "label": "Logo override",
+          "info": "Falls back to the logo in global settings."
+        },
+        "logo_width": { "label": "Logo width" },
+        "menu": { "label": "Menu" },
+        "sticky": { "label": "Sticky header" },
+        "show_search": { "label": "Show search icon" }
       }
     },
     "footer": {
       "name": "Footer",
       "settings": {
-        "paragraph": "Footer settings will move into blocks in phase 3."
+        "columns": { "label": "Columns" },
+        "bottom_header": { "content": "Bottom bar" },
+        "show_locale_selector": { "label": "Show language selector" },
+        "show_currency_selector": { "label": "Show country / currency selector" },
+        "show_payment_icons": { "label": "Show payment icons" },
+        "show_powered_by": { "label": "Show \"Powered by Shopify\"" }
+      },
+      "blocks": {
+        "menu": {
+          "name": "Menu",
+          "settings": {
+            "menu": { "label": "Menu" }
+          }
+        },
+        "text": { "name": "Text" },
+        "newsletter": { "name": "Newsletter" },
+        "social": { "name": "Social icons" }
       }
-    }
+    },
+    "announcement_bar": {
+      "name": "Announcement bar",
+      "blocks": {
+        "message": { "name": "Message" }
+      }
+    },
+    "cart_drawer": { "name": "Cart drawer" },
+    "search_drawer": { "name": "Search drawer" },
+    "main_index": { "name": "Hero" },
+    "main_product": { "name": "Product" },
+    "main_collection": {
+      "name": "Collection",
+      "settings": {
+        "show_title": { "label": "Show title" },
+        "show_description": { "label": "Show description" },
+        "show_image": { "label": "Show hero image" },
+        "show_filters": { "label": "Show filters" },
+        "show_sort": { "label": "Show sort" },
+        "products_per_page": { "label": "Products per page" },
+        "columns": { "label": "Columns (desktop)" },
+        "columns_mobile": { "label": "Columns (mobile)" }
+      }
+    },
+    "main_list_collections": {
+      "name": "Collection list",
+      "settings": {
+        "show_title": { "label": "Show title" },
+        "show_empty": { "label": "Show empty collections" },
+        "per_page": { "label": "Per page" },
+        "columns": { "label": "Columns" },
+        "sort_by": { "label": "Sort by" }
+      }
+    },
+    "main_cart": { "name": "Cart" },
+    "main_search": {
+      "name": "Search",
+      "settings": {
+        "per_page": { "label": "Results per page" }
+      }
+    },
+    "main_blog": {
+      "name": "Blog",
+      "settings": {
+        "show_title": { "label": "Show title" },
+        "show_date": { "label": "Show date" },
+        "show_author": { "label": "Show author" },
+        "show_excerpt": { "label": "Show excerpt" },
+        "per_page": { "label": "Posts per page" },
+        "columns": { "label": "Columns" }
+      }
+    },
+    "main_article": {
+      "name": "Article",
+      "settings": {
+        "show_date": { "label": "Show date" },
+        "show_author": { "label": "Show author" },
+        "show_tags": { "label": "Show tags" },
+        "show_image": { "label": "Show hero image" }
+      }
+    },
+    "main_page": {
+      "name": "Page",
+      "settings": {
+        "show_title": { "label": "Show title" }
+      }
+    },
+    "main_page_contact": { "name": "Contact page" },
+    "main_password": { "name": "Password page" },
+    "main_404": { "name": "404" },
+    "rich_text": {
+      "name": "Rich text",
+      "settings": {
+        "max_width": { "label": "Max width" }
+      }
+    },
+    "image_with_text": {
+      "name": "Image with text",
+      "settings": {
+        "layout": {
+          "label": "Layout",
+          "options": {
+            "image_first": "Image first",
+            "text_first": "Text first"
+          }
+        }
+      }
+    },
+    "featured_product": {
+      "name": "Featured product",
+      "settings": {
+        "show_description": { "label": "Show description" }
+      }
+    },
+    "featured_collection": {
+      "name": "Featured collection",
+      "settings": {
+        "products_to_show": { "label": "Products to show" },
+        "columns": { "label": "Columns (desktop)" },
+        "columns_mobile": { "label": "Columns (mobile)" },
+        "show_view_all": { "label": "Show \"view all\" link" }
+      }
+    },
+    "multicolumn": {
+      "name": "Multicolumn",
+      "settings": {
+        "columns": { "label": "Columns" }
+      },
+      "blocks": {
+        "column": {
+          "name": "Column",
+          "settings": {
+            "icon": {
+              "label": "Icon name",
+              "info": "Looks for assets/icon-{name}.svg"
+            }
+          }
+        }
+      }
+    },
+    "slideshow": {
+      "name": "Slideshow",
+      "settings": {
+        "autoplay": { "label": "Autoplay" },
+        "autoplay_speed": { "label": "Autoplay speed" }
+      },
+      "blocks": {
+        "slide": { "name": "Slide" }
+      }
+    },
+    "video": {
+      "name": "Video",
+      "settings": {
+        "video": { "label": "Native video" },
+        "external_video_url": { "label": "YouTube / Vimeo URL" },
+        "cover_image": { "label": "Cover image (fallback)" },
+        "autoplay": { "label": "Autoplay (mutes)" },
+        "loop": { "label": "Loop" },
+        "show_controls": { "label": "Show controls" }
+      }
+    },
+    "newsletter": { "name": "Newsletter" },
+    "collapsible": {
+      "name": "Collapsible content / FAQ",
+      "settings": {
+        "open_first": { "label": "Open first item by default" }
+      },
+      "blocks": {
+        "row": { "name": "Row" }
+      }
+    },
+    "metaobject": { "name": "Metaobject" },
+    "apps": { "name": "Apps" }
   },
   "blocks": {
     "text": { "name": "Text" },
@@ -247,7 +425,10 @@
     "thickness": "Thickness",
     "margin": "Margin",
     "collection": "Collection",
-    "product": "Product"
+    "product": "Product",
+    "color_scheme": "Color scheme",
+    "subheading": "Subheading",
+    "content": "Content"
   },
   "options": {
     "alignment": {

@@ -1,0 +1,48 @@
+{
+  "name": "t:sections.footer_group.name",
+  "type": "footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "shop": {
+          "type": "menu",
+          "settings": {
+            "heading": "Shop",
+            "menu": "footer"
+          }
+        },
+        "about": {
+          "type": "text",
+          "settings": {
+            "heading": "About",
+            "text": "<p>Brief brand statement goes here.</p>"
+          }
+        },
+        "newsletter": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Subscribe",
+            "subheading": "Stay up to date with new products and offers."
+          }
+        },
+        "social": {
+          "type": "social",
+          "settings": {
+            "heading": "Follow us"
+          }
+        }
+      },
+      "block_order": ["shop", "about", "newsletter", "social"],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "columns": 4,
+        "show_locale_selector": true,
+        "show_currency_selector": true,
+        "show_payment_icons": true,
+        "show_powered_by": false
+      }
+    }
+  },
+  "order": ["footer"]
+}

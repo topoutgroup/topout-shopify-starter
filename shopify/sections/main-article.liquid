@@ -1,14 +1,146 @@
-{%- comment -%} Placeholder. Populated in phase 3. {%- endcomment -%}
-<section class="main-article" style="padding: var(--section-spacing) var(--container-padding);">
-  <div style="max-width: var(--page-width); margin-inline: auto;">
-    <p>{{ 'main-article' | replace: 'main-', '' | replace: '-', ' ' | capitalize }} placeholder &mdash; populated in phase 3.</p>
-  </div>
+<section class="main-article color-{{ section.settings.color_scheme }}">
+  <article class="main-article__inner">
+    <header class="main-article__header">
+      {%- if section.settings.show_date -%}
+        <p class="main-article__date">
+          <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: format: 'month_day_year' }}</time>
+        </p>
+      {%- endif -%}
+
+      <h1 class="main-article__title">{{ article.title | escape }}</h1>
+
+      {%- if section.settings.show_author and article.author != blank -%}
+        <p class="main-article__author">{{ 'blog.by_author' | t: author: article.author }}</p>
+      {%- endif -%}
+
+      {%- if article.tags.size > 0 and section.settings.show_tags -%}
+        <ul class="main-article__tags" role="list">
+          {%- for tag in article.tags -%}
+            <li><a href="{{ blog.url }}/tagged/{{ tag | handle }}">{{ tag | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </header>
+
+    {%- if section.settings.show_image and article.image -%}
+      <div class="main-article__hero">
+        {{ article.image | image_url: width: 2000 | image_tag:
+          loading: 'eager',
+          fetchpriority: 'high',
+          sizes: '100vw',
+          widths: '600, 900, 1200, 1800, 2400',
+          alt: article.image.alt | default: article.title
+        }}
+      </div>
+    {%- endif -%}
+
+    <div class="main-article__content rte">{{ article.content }}</div>
+
+    {%- if blog.comments_enabled? -%}
+      <section class="main-article__comments">
+        <h2>{{ 'article.comments_with_count' | t: count: article.comments_count }}</h2>
+
+        {%- if article.comments.size > 0 -%}
+          <ul class="comments" role="list">
+            {%- for comment in article.comments -%}
+              <li class="comment">
+                <p class="comment__author">{{ comment.author | escape }} <time>{{ comment.created_at | date: format: 'month_day_year' }}</time></p>
+                <div class="comment__body">{{ comment.content }}</div>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if blog.moderated? -%}
+          <p class="main-article__moderated">{{ 'article.moderated' | t }}</p>
+        {%- endif -%}
+
+        {%- form 'new_comment', article, class: 'main-article__comment-form' -%}
+          <h3>{{ 'article.comment_form_title' | t }}</h3>
+
+          {%- if form.errors -%}
+            <ul class="form-errors" role="alert">
+              {%- for field in form.errors -%}
+                <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- if form.posted_successfully? -%}
+            <p class="form-success" role="status">
+              {%- if blog.moderated? -%}{{ 'article.success_moderated' | t }}{%- else -%}{{ 'article.success' | t }}{%- endif -%}
+            </p>
+          {%- endif -%}
+
+          <div class="form-row">
+            <label for="comment-author">{{ 'article.name' | t }}</label>
+            <input type="text" id="comment-author" name="comment[author]" required>
+          </div>
+          <div class="form-row">
+            <label for="comment-email">{{ 'article.email' | t }}</label>
+            <input type="email" id="comment-email" name="comment[email]" required>
+          </div>
+          <div class="form-row">
+            <label for="comment-body">{{ 'article.message' | t }}</label>
+            <textarea id="comment-body" name="comment[body]" rows="6" required></textarea>
+          </div>
+          <button type="submit" class="button button--primary">{{ 'article.post' | t }}</button>
+        {%- endform -%}
+      </section>
+    {%- endif -%}
+  </article>
 </section>
+
+{% stylesheet %}
+  .main-article { background: var(--background); color: var(--foreground); }
+  .main-article__inner { max-width: 800px; margin-inline: auto; padding: var(--section-spacing) var(--container-padding); }
+  .main-article__header { display: grid; gap: 0.75rem; margin-bottom: 2rem; }
+  .main-article__title { font-family: var(--font-heading); font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 0; }
+  .main-article__date, .main-article__author { color: var(--muted-foreground); font-size: 0.875rem; margin: 0; }
+  .main-article__tags { display: flex; gap: 0.5rem; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; }
+  .main-article__tags a { font-size: 0.8125rem; padding: 0.25rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); color: inherit; text-decoration: none; }
+  .main-article__tags a:hover { border-color: var(--accent); color: var(--accent); }
+  .main-article__hero { margin-block: 2rem; }
+  .main-article__hero img { width: 100%; height: auto; border-radius: var(--radius-md); }
+  .main-article__content { font-size: 1.0625rem; line-height: 1.7; }
+  .main-article__content :where(p, ul, ol, blockquote) { margin-block: 1em; }
+  .main-article__content :where(h2) { font-family: var(--font-heading); font-size: 1.75rem; margin-top: 2em; }
+  .main-article__content :where(h3) { font-family: var(--font-heading); font-size: 1.375rem; margin-top: 1.5em; }
+  .main-article__content :where(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .main-article__content :where(img) { width: 100%; height: auto; border-radius: var(--radius-sm); }
+  .main-article__content :where(blockquote) { border-left: 4px solid var(--accent); padding-left: 1rem; color: var(--muted-foreground); font-style: italic; }
+  .main-article__comments { margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--border); }
+  .comments { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem; }
+  .comment { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .comment__author { font-weight: 600; margin: 0 0 0.5rem; font-size: 0.9375rem; }
+  .comment__author time { color: var(--muted-foreground); font-weight: 400; font-size: 0.8125rem; margin-left: 0.5rem; }
+  .comment__body { color: var(--foreground); }
+  .main-article__comment-form { margin-top: 2rem; display: grid; gap: 1rem; }
+  .form-row { display: grid; gap: 0.25rem; }
+  .form-row input, .form-row textarea {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: inherit;
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  .form-errors { list-style: none; padding: 0.75rem 1rem; margin: 0; border: 1px solid var(--danger); border-radius: var(--radius-sm); color: var(--danger); }
+  .form-success { padding: 0.75rem 1rem; margin: 0; border: 1px solid var(--success); border-radius: var(--radius-sm); color: var(--success); }
+  .main-article__moderated { color: var(--muted-foreground); font-size: 0.875rem; }
+{% endstylesheet %}
 
 {% schema %}
 {
-  "name": "main-article",
+  "name": "t:sections.main_article.name",
   "tag": "section",
-  "settings": []
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "show_date", "label": "t:sections.main_article.settings.show_date.label", "default": true },
+    { "type": "checkbox", "id": "show_author", "label": "t:sections.main_article.settings.show_author.label", "default": false },
+    { "type": "checkbox", "id": "show_tags", "label": "t:sections.main_article.settings.show_tags.label", "default": true },
+    { "type": "checkbox", "id": "show_image", "label": "t:sections.main_article.settings.show_image.label", "default": true }
+  ]
 }
 {% endschema %}

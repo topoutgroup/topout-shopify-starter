@@ -1,0 +1,70 @@
+<section
+  class="rich-text color-{{ section.settings.color_scheme }}"
+  style="--max-width: {{ section.settings.max_width }}px; --align: {{ section.settings.alignment }};"
+>
+  <div class="rich-text__inner">
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .rich-text {
+    background: var(--background);
+    color: var(--foreground);
+    padding: var(--section-spacing) var(--container-padding);
+  }
+  .rich-text__inner {
+    max-width: var(--max-width, 760px);
+    margin-inline: auto;
+    display: grid;
+    gap: 1rem;
+    text-align: var(--align, center);
+    align-items: var(--align, center);
+    justify-items: var(--align, center);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.rich_text.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "t:sections.rich_text.settings.max_width.label",
+      "min": 400,
+      "max": 1200,
+      "step": 20,
+      "unit": "px",
+      "default": 760
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "center"
+    }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.rich_text.name",
+      "blocks": [
+        { "type": "heading", "settings": { "heading": "Rich text" } },
+        { "type": "text", "settings": { "text": "<p>Add a tagline, story, or supporting copy here.</p>" } },
+        { "type": "button" }
+      ]
+    }
+  ]
+}
+{% endschema %}

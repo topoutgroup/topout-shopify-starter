@@ -1,36 +1,237 @@
-<div class="container">
-  <a href="{{ routes.root_url }}">
-    Logo
-  </a>
+{%- liquid
+  assign menu = linklists[section.settings.menu]
+  assign logo_image = section.settings.logo | default: settings.logo
+  assign logo_width = section.settings.logo_width | default: settings.logo_width | default: 120
+  assign sticky = section.settings.sticky
+-%}
 
-  {% render 'layout-menu' %}
+<header
+  class="header color-{{ section.settings.color_scheme }}{% if sticky %} header--sticky{% endif %}"
+  data-component="header"
+  data-cart-type="{{ settings.cart_type }}"
+  style="--logo-width: {{ logo_width }}px;"
+>
+  <div class="header__inner">
+    <div class="header__logo">
+      <a href="{{ routes.root_url }}" class="header__logo-link" aria-label="{{ shop.name | escape }}">
+        {%- if logo_image -%}
+          {{ logo_image | image_url: width: 600 | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            widths: '200, 400, 600',
+            sizes: '{{ logo_width }}px',
+            alt: shop.name
+          }}
+        {%- else -%}
+          <span class="header__logo-text">{{ shop.name | escape }}</span>
+        {%- endif -%}
+      </a>
+    </div>
 
-  <div>
-    {% if shop.customer_accounts_enabled %}
-      {% if customer %}
-        <a href="{{ routes.account_url }}">
-          {{ 'action.account' | t }}
+    {%- if menu and menu.links.size > 0 -%}
+      <nav class="header__nav" aria-label="{{ 'general.accessibility.open_menu' | t }}">
+        <ul class="header__menu" role="list">
+          {%- for link in menu.links -%}
+            <li class="header__menu-item{% if link.links != blank %} header__menu-item--has-children{% endif %}">
+              <a href="{{ link.url }}" {% if link.active %}aria-current="page"{% endif %}>
+                {{ link.title | escape }}
+              </a>
+              {%- if link.links != blank -%}
+                <ul class="header__submenu" role="list">
+                  {%- for sub in link.links -%}
+                    <li><a href="{{ sub.url }}">{{ sub.title | escape }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="header__actions">
+      {%- if settings.search_predictive_enabled or section.settings.show_search -%}
+        <button type="button" class="header__icon" data-action="open-search" aria-label="{{ 'general.accessibility.open_search' | t }}">
+          {% render 'icon', name: 'search', size: 22 %}
+        </button>
+      {%- endif -%}
+
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}" class="header__icon" aria-label="{{ 'action.account' | t }}">
+          {% render 'icon', name: 'account', size: 22 %}
         </a>
-        {{ 'action.log_out' | t | customer_logout_link }}
-      {% else %}
-        {{ 'action.log_in' | t | customer_login_link }}
-        {{ 'action.register' | t | customer_register_link }}
-      {% endif %}
-    {% endif %}
+      {%- endif -%}
 
-    <a href="{{ routes.cart_url }}">
-      {{ 'action.cart' | t }}
-    </a>
+      <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart" data-action="open-cart" aria-label="{{ 'general.accessibility.open_cart' | t }}">
+        {% render 'icon', name: 'cart', size: 22 %}
+        <span class="header__cart-count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
+
+      <button type="button" class="header__icon header__icon--menu" data-action="open-menu" aria-label="{{ 'general.accessibility.open_menu' | t }}">
+        {% render 'icon', name: 'menu', size: 22 %}
+      </button>
+    </div>
   </div>
-</div>
+</header>
+
+{% stylesheet %}
+  .header {
+    width: 100%;
+    background-color: var(--background);
+    color: var(--foreground);
+    border-bottom: 1px solid var(--border);
+    z-index: 50;
+  }
+  .header--sticky {
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(8px);
+  }
+  .header__inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: 0.75rem var(--container-padding);
+    min-height: 64px;
+  }
+  .header__logo-link { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+  .header__logo-link img { width: var(--logo-width, 120px); height: auto; display: block; }
+  .header__logo-text { font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; }
+  .header__nav { display: none; justify-content: center; }
+  @media (min-width: 990px) {
+    .header__nav { display: flex; }
+    .header__icon--menu { display: none; }
+  }
+  .header__menu {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .header__menu-item { position: relative; }
+  .header__menu-item > a {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 0;
+    display: inline-block;
+  }
+  .header__menu-item > a:hover,
+  .header__menu-item > a[aria-current="page"] { color: var(--accent); }
+  .header__submenu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0;
+    min-width: 200px;
+    list-style: none;
+    margin: 0;
+    z-index: 10;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .header__menu-item:hover .header__submenu,
+  .header__menu-item:focus-within .header__submenu { display: block; }
+  .header__submenu a {
+    display: block;
+    padding: 0.5rem 1rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .header__submenu a:hover { background: var(--muted); }
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    justify-content: flex-end;
+  }
+  .header__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+    position: relative;
+    text-decoration: none;
+  }
+  .header__icon:hover { color: var(--accent); }
+  .header__icon--cart .header__cart-count {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    line-height: 1;
+  }
+  @media (min-width: 990px) {
+    .header__icon--menu { display: none; }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:sections.header.name",
+  "tag": "section",
   "settings": [
     {
-      "type": "paragraph",
-      "content": "t:sections.header.settings.paragraph"
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:sections.header.settings.logo.label",
+      "info": "t:sections.header.settings.logo.info"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "t:sections.header.settings.logo_width.label",
+      "min": 50,
+      "max": 250,
+      "step": 5,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:sections.header.settings.menu.label",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "t:sections.header.settings.sticky.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "t:sections.header.settings.show_search.label",
+      "default": true
     }
   ]
 }

@@ -32,7 +32,28 @@
       "share_on": "Share on {{ platform }}"
     },
     "product": "product",
-    "products": "products"
+    "products": "products",
+    "language": "Language",
+    "currency": "Currency",
+    "payment_methods": "Payment methods"
+  },
+  "collection": {
+    "sort_by": "Sort by",
+    "empty": "No products found"
+  },
+  "collections": {
+    "title": "Collections"
+  },
+  "sections": {
+    "featured_collection": {
+      "no_products": "Add products to a collection to feature them here."
+    },
+    "featured_product": {
+      "no_product": "Pick a product in the section settings."
+    },
+    "metaobject": {
+      "empty": "No metaobject record found."
+    }
   },
   "action": {
     "log_in": "Log in",
@@ -52,6 +73,7 @@
     "view_all": "View all"
   },
   "products": {
+    "title": "Product",
     "vendor": "Vendor",
     "sku": "SKU",
     "add_to_cart": "Add to cart",

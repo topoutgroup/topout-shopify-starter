@@ -1,14 +1,131 @@
-{%- comment -%} Placeholder. Populated in phase 3. {%- endcomment -%}
-<section class="main-cart" style="padding: var(--section-spacing) var(--container-padding);">
-  <div style="max-width: var(--page-width); margin-inline: auto;">
-    <p>{{ 'main-cart' | replace: 'main-', '' | replace: '-', ' ' | capitalize }} placeholder &mdash; populated in phase 3.</p>
+<section class="main-cart color-{{ section.settings.color_scheme }}" data-component="main-cart">
+  <div class="main-cart__inner">
+    <h1 class="main-cart__title">{{ 'cart.title' | t }}</h1>
+
+    {%- if cart.item_count == 0 -%}
+      <div class="main-cart__empty">
+        <p>{{ 'cart.empty' | t }}</p>
+        <a href="{{ routes.root_url }}" class="button button--primary">{{ 'cart.continue_shopping' | t }}</a>
+      </div>
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post" novalidate class="main-cart__form">
+        <table class="main-cart__table">
+          <caption class="visually-hidden">{{ 'cart.title' | t }}</caption>
+          <thead>
+            <tr>
+              <th>{{ 'products.title' | t }}</th>
+              <th class="main-cart__col-qty">{{ 'products.quantity' | t }}</th>
+              <th class="main-cart__col-total">{{ 'cart.total' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for line in cart.items -%}
+              <tr class="main-cart__row" data-line-key="{{ line.key }}">
+                <td>
+                  <div class="main-cart__product">
+                    <a href="{{ line.url }}" class="main-cart__media">
+                      {%- if line.image -%}
+                        {{ line.image | image_url: width: 200 | image_tag: loading: 'lazy', alt: line.product.title, sizes: '100px' }}
+                      {%- endif -%}
+                    </a>
+                    <div class="main-cart__details">
+                      <a href="{{ line.url }}" class="main-cart__name">{{ line.product.title | escape }}</a>
+                      {%- unless line.product.has_only_default_variant -%}
+                        <p class="main-cart__variant">{{ line.variant.title | escape }}</p>
+                      {%- endunless -%}
+                      {%- if settings.cart_show_vendor and line.product.vendor != blank -%}
+                        <p class="main-cart__vendor">{{ line.product.vendor | escape }}</p>
+                      {%- endif -%}
+                      {%- if line.selling_plan_allocation -%}
+                        <p class="main-cart__sub">{{ line.selling_plan_allocation.selling_plan.name | escape }}</p>
+                      {%- endif -%}
+                      {%- for property in line.properties -%}
+                        {%- assign first_char = property.first | slice: 0 -%}
+                        {%- if property.last != blank and first_char != '_' -%}
+                          <p class="main-cart__prop">{{ property.first | escape }}: {{ property.last | escape }}</p>
+                        {%- endif -%}
+                      {%- endfor -%}
+                      <p class="main-cart__price">{{ line.original_price | money }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="main-cart__col-qty">
+                  <div class="main-cart__qty">
+                    <button type="button" data-qty-action="decrease" data-line-key="{{ line.key }}" aria-label="{{ 'products.decrease' | t }}">&minus;</button>
+                    <input type="number" name="updates[{{ line.key }}]" value="{{ line.quantity }}" min="0" data-line-key="{{ line.key }}">
+                    <button type="button" data-qty-action="increase" data-line-key="{{ line.key }}" aria-label="{{ 'products.increase' | t }}">&plus;</button>
+                  </div>
+                  <button type="button" class="main-cart__remove" data-action="remove" data-line-key="{{ line.key }}">{{ 'products.remove' | t }}</button>
+                </td>
+                <td class="main-cart__col-total">{{ line.final_line_price | money }}</td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+
+        {%- if settings.cart_show_note -%}
+          <details class="main-cart__note">
+            <summary>{{ 'cart.note' | t }}</summary>
+            <textarea name="note" rows="3">{{ cart.note }}</textarea>
+          </details>
+        {%- endif -%}
+
+        <footer class="main-cart__footer">
+          <div class="main-cart__summary">
+            <div class="main-cart__line"><span>{{ 'cart.subtotal' | t }}</span><strong>{{ cart.total_price | money }}</strong></div>
+            <p class="main-cart__taxes">{{ 'cart.taxes_and_shipping' | t }}</p>
+          </div>
+          <div class="main-cart__actions">
+            <button type="submit" name="update" class="button button--secondary">{{ 'cart.update' | t }}</button>
+            <button type="submit" name="checkout" class="button button--primary">{{ 'cart.checkout' | t }}</button>
+          </div>
+        </footer>
+      </form>
+    {%- endif -%}
   </div>
 </section>
 
+{% stylesheet %}
+  .main-cart { background: var(--background); color: var(--foreground); }
+  .main-cart__inner { max-width: var(--page-width); margin-inline: auto; padding: var(--section-spacing) var(--container-padding); }
+  .main-cart__title { font-family: var(--font-heading); font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0 0 2rem; }
+  .main-cart__empty { display: grid; gap: 1rem; place-items: center; padding: 4rem 0; text-align: center; }
+  .main-cart__table { width: 100%; border-collapse: collapse; }
+  .main-cart__table th { text-align: left; padding: 0.75rem 0; border-bottom: 1px solid var(--border); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); }
+  .main-cart__row td { padding: 1.5rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .main-cart__product { display: grid; grid-template-columns: 100px 1fr; gap: 1rem; }
+  .main-cart__media img { width: 100px; height: 100px; object-fit: cover; border-radius: var(--radius-sm); }
+  .main-cart__details { display: grid; gap: 0.25rem; }
+  .main-cart__name { color: inherit; text-decoration: none; font-weight: 500; }
+  .main-cart__variant, .main-cart__vendor, .main-cart__sub, .main-cart__prop { color: var(--muted-foreground); font-size: 0.8125rem; margin: 0; }
+  .main-cart__price { margin: 0.5rem 0 0; }
+  .main-cart__col-qty { width: 1%; white-space: nowrap; }
+  .main-cart__col-total { width: 1%; white-space: nowrap; text-align: right; font-weight: 600; }
+  .main-cart__qty { display: inline-grid; grid-template-columns: 32px 1fr 32px; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .main-cart__qty button { background: transparent; border: 0; cursor: pointer; height: 36px; font-size: 1rem; }
+  .main-cart__qty input { border: 0; width: 48px; text-align: center; background: transparent; font-size: 0.9375rem; -moz-appearance: textfield; }
+  .main-cart__qty input::-webkit-outer-spin-button, .main-cart__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .main-cart__remove { background: transparent; border: 0; color: var(--muted-foreground); font-size: 0.8125rem; padding: 0.25rem 0; cursor: pointer; display: block; margin-top: 0.5rem; text-decoration: underline; }
+  .main-cart__remove:hover { color: var(--danger); }
+  .main-cart__note { margin: 1rem 0; }
+  .main-cart__note textarea { width: 100%; min-height: 80px; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); color: inherit; font-family: inherit; }
+  .main-cart__footer { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem; }
+  @media (min-width: 768px) {
+    .main-cart__footer { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+  }
+  .main-cart__summary { display: grid; gap: 0.5rem; max-width: 360px; width: 100%; }
+  .main-cart__line { display: flex; justify-content: space-between; font-size: 1.125rem; }
+  .main-cart__taxes { color: var(--muted-foreground); font-size: 0.8125rem; margin: 0; }
+  .main-cart__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+{% endstylesheet %}
+
 {% schema %}
 {
-  "name": "main-cart",
+  "name": "t:sections.main_cart.name",
   "tag": "section",
-  "settings": []
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" }
+  ]
 }
 {% endschema %}

@@ -1,14 +1,71 @@
-{%- comment -%} Placeholder. Populated in phase 3. {%- endcomment -%}
-<section class="main-page-contact" style="padding: var(--section-spacing) var(--container-padding);">
-  <div style="max-width: var(--page-width); margin-inline: auto;">
-    <p>{{ 'main-page-contact' | replace: 'main-', '' | replace: '-', ' ' | capitalize }} placeholder &mdash; populated in phase 3.</p>
+<section class="main-page-contact color-{{ section.settings.color_scheme }}">
+  <div class="main-page-contact__inner">
+    <header class="main-page-contact__header">
+      <h1 class="main-page-contact__title">{{ page.title | default: 'contact.title' | t | escape }}</h1>
+      <div class="main-page-contact__intro rte">{{ page.content }}</div>
+    </header>
+
+    {%- form 'contact', class: 'main-page-contact__form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="form-success" role="status">{{ 'contact.success' | t }}</p>
+      {%- endif -%}
+
+      {%- if form.errors -%}
+        <ul class="form-errors" role="alert">
+          {%- for field in form.errors -%}
+            <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <div class="form-row">
+        <label for="contact-name">{{ 'contact.name' | t }}</label>
+        <input type="text" id="contact-name" name="contact[{{ 'contact.name' | t }}]" autocomplete="name" required>
+      </div>
+      <div class="form-row">
+        <label for="contact-email">{{ 'contact.email' | t }}</label>
+        <input type="email" id="contact-email" name="contact[email]" autocomplete="email" required>
+      </div>
+      <div class="form-row">
+        <label for="contact-phone">{{ 'contact.phone' | t }}</label>
+        <input type="tel" id="contact-phone" name="contact[{{ 'contact.phone' | t }}]" autocomplete="tel">
+      </div>
+      <div class="form-row">
+        <label for="contact-body">{{ 'contact.message' | t }}</label>
+        <textarea id="contact-body" name="contact[body]" rows="6" required></textarea>
+      </div>
+      <button type="submit" class="button button--primary">{{ 'contact.send' | t }}</button>
+    {%- endform -%}
   </div>
 </section>
 
+{% stylesheet %}
+  .main-page-contact { background: var(--background); color: var(--foreground); }
+  .main-page-contact__inner { max-width: 720px; margin-inline: auto; padding: var(--section-spacing) var(--container-padding); }
+  .main-page-contact__header { display: grid; gap: 0.75rem; margin-bottom: 2rem; }
+  .main-page-contact__title { font-family: var(--font-heading); font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0; }
+  .main-page-contact__form { display: grid; gap: 1rem; }
+  .form-row { display: grid; gap: 0.25rem; }
+  .form-row label { font-size: 0.875rem; font-weight: 500; }
+  .form-row input, .form-row textarea {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: inherit;
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  .form-errors { list-style: none; padding: 0.75rem 1rem; margin: 0; border: 1px solid var(--danger); border-radius: var(--radius-sm); color: var(--danger); }
+  .form-success { padding: 0.75rem 1rem; margin: 0; border: 1px solid var(--success); border-radius: var(--radius-sm); color: var(--success); }
+{% endstylesheet %}
+
 {% schema %}
 {
-  "name": "main-page-contact",
+  "name": "t:sections.main_page_contact.name",
   "tag": "section",
-  "settings": []
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" }
+  ]
 }
 {% endschema %}

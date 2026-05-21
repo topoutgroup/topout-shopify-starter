@@ -1,15 +1,40 @@
-<section class="main-404" style="padding: var(--section-spacing) var(--container-padding); text-align: center;">
-  <div style="max-width: var(--page-width); margin-inline: auto;">
-    <h1>{{ '404.title' | t }}</h1>
-    <p>{{ '404.subtext' | t }}</p>
-    <p><a href="{{ routes.root_url }}">{{ '404.link' | t }}</a></p>
+<section class="main-404 color-{{ section.settings.color_scheme }}">
+  <div class="main-404__inner">
+    <p class="main-404__code">404</p>
+    <h1 class="main-404__title">{{ '404.title' | t }}</h1>
+    <p class="main-404__subtext">{{ '404.subtext' | t }}</p>
+    <a href="{{ routes.root_url }}" class="button button--primary">{{ '404.link' | t }}</a>
   </div>
 </section>
 
+{% stylesheet %}
+  .main-404 {
+    background: var(--background);
+    color: var(--foreground);
+    min-height: 60dvh;
+    display: grid;
+    place-items: center;
+  }
+  .main-404__inner {
+    max-width: 520px;
+    margin-inline: auto;
+    padding: var(--section-spacing) var(--container-padding);
+    text-align: center;
+    display: grid;
+    gap: 1rem;
+    justify-items: center;
+  }
+  .main-404__code { font-family: var(--font-heading); font-size: clamp(4rem, 12vw, 7rem); line-height: 1; color: var(--accent); margin: 0; font-weight: 800; }
+  .main-404__title { font-family: var(--font-heading); font-size: clamp(1.5rem, 4vw, 2rem); margin: 0; }
+  .main-404__subtext { color: var(--muted-foreground); margin: 0; }
+{% endstylesheet %}
+
 {% schema %}
 {
-  "name": "404",
+  "name": "t:sections.main_404.name",
   "tag": "section",
-  "settings": []
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" }
+  ]
 }
 {% endschema %}

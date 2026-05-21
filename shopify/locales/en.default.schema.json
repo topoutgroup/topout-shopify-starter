@@ -1,17 +1,96 @@
 {
   "settings_schema": {
-    "custom_settings": {
-      "name": "Custom settings",
+    "logo": {
+      "name": "Logo and favicon",
       "settings": {
-        "header": "About JSON settings",
-        "paragraph": "The settings_schema.json file controls the content of the Theme settings area of the theme editor. Settings in this file translate to global theme settings, which can be accessed through the Liquid settings object. [Learn more](https://shopify.dev/themes/architecture/settings)"
+        "logo": { "label": "Logo image" },
+        "logo_width": { "label": "Logo width" },
+        "favicon": {
+          "label": "Favicon",
+          "info": "32 x 32 px .png recommended"
+        },
+        "share_image": {
+          "label": "Social share image",
+          "info": "Used as Open Graph image when no other image is available. 1200 x 630 px recommended."
+        }
       }
     },
-    "favicon": {
-      "name": "Favicon",
+    "colors": {
+      "name": "Colors",
       "settings": {
-        "label": "Image",
-        "info": "32 x 32px .png recommended"
+        "background": { "label": "Background" },
+        "text": { "label": "Text" },
+        "muted": { "label": "Muted background" },
+        "muted_text": { "label": "Muted text" },
+        "accent": { "label": "Accent" },
+        "accent_text": { "label": "Accent text" },
+        "border": { "label": "Border" }
+      }
+    },
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "heading_header": { "content": "Headings" },
+        "heading_font": { "label": "Heading font" },
+        "body_header": { "content": "Body" },
+        "body_font": { "label": "Body font" },
+        "base_size": { "label": "Base font size" },
+        "scale": { "label": "Type scale ratio" }
+      }
+    },
+    "layout": {
+      "name": "Layout",
+      "settings": {
+        "page_width": { "label": "Page width" },
+        "container_padding": { "label": "Container padding" },
+        "section_spacing": { "label": "Default section spacing" },
+        "corner_radius": { "label": "Corner radius" }
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "settings": {
+        "cart_type": {
+          "label": "Cart type",
+          "options": {
+            "drawer": "Drawer",
+            "page": "Page",
+            "notification": "Notification"
+          }
+        },
+        "show_vendor": { "label": "Show vendor in cart" },
+        "show_note": { "label": "Allow order notes" }
+      }
+    },
+    "search": {
+      "name": "Search",
+      "settings": {
+        "predictive_enabled": { "label": "Enable predictive search" },
+        "predictive_limit": { "label": "Max suggestions" },
+        "show_collections": { "label": "Show matching collections" },
+        "show_pages": { "label": "Show matching pages" }
+      }
+    },
+    "social": {
+      "name": "Social media"
+    },
+    "b2b": {
+      "name": "B2B (Shopify Plus)",
+      "settings": {
+        "paragraph": {
+          "content": "Settings for B2B and wholesale buyers. Requires Shopify Plus B2B."
+        },
+        "enabled": { "label": "Enable B2B features" },
+        "show_company_switcher": { "label": "Show company / location switcher" },
+        "show_quick_order": { "label": "Show quick-order block" },
+        "show_net_terms": { "label": "Show net-terms label" }
+      }
+    },
+    "animations": {
+      "name": "Animations",
+      "settings": {
+        "reveal_on_scroll": { "label": "Reveal sections on scroll" },
+        "hover_elements": { "label": "Hover lift on cards and images" }
       }
     }
   },
@@ -19,14 +98,51 @@
     "header": {
       "name": "Header",
       "settings": {
-        "paragraph": "Add custom settings for this section. [Learn more](https://shopify.dev/themes/architecture/settings)"
+        "paragraph": "Header settings will move into blocks in phase 2."
       }
     },
     "footer": {
       "name": "Footer",
       "settings": {
-        "paragraph": "Add custom settings for this section. [Learn more](https://shopify.dev/themes/architecture/settings)"
+        "paragraph": "Footer settings will move into blocks in phase 2."
       }
     }
+  },
+  "labels": {
+    "text": "Text",
+    "text_style": "Text style",
+    "alignment": "Alignment",
+    "padding": "Padding",
+    "layout_direction": "Layout direction",
+    "background": "Background",
+    "image": "Image",
+    "link": "Link",
+    "heading": "Heading"
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "direction": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "text_style": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "normal": "Body"
+    },
+    "full": "Full width",
+    "narrow": "Narrow"
+  },
+  "general": {
+    "text": "Text",
+    "group": "Group",
+    "row": "Row",
+    "column": "Column",
+    "layout": "Layout",
+    "custom_section": "Custom section"
   }
 }

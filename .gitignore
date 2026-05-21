@@ -2,6 +2,25 @@ node_modules/
 .DS_Store
 *.log
 
-# ignore all files inside shopify/assets/ except files with 'static' keyword in their filename
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Type-check cache
+*.tsbuildinfo
+
+# Shopify CLI local state
+.shopify/
+
+# Vite build artifacts and generated theme assets.
+# Static files (those containing the keyword 'static' in their filename) are committed.
 shopify/assets/*
 !shopify/assets/*static*
+!shopify/assets/.gitkeep
+shopify/assets/.vite/
+
+# Note: shopify/snippets/vite-tags.liquid is committed as a placeholder and
+# overwritten by `npm run build` (vite plugin). It must exist for theme.liquid
+# to render before a build has run.

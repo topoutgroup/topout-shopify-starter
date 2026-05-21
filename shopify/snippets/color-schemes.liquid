@@ -1,0 +1,27 @@
+{% doc %}
+  Emits CSS custom property blocks for every color scheme defined in
+  settings_schema's color_scheme_group. Each scheme is selectable via
+  `class="color-{scheme.id}"` on any element, scoping its descendants
+  to that scheme's tokens.
+
+  @example
+  {% render 'color-schemes' %}
+{% enddoc %}
+
+<style>
+  {%- for scheme in settings.color_schemes -%}
+    .color-{{ scheme.id }} {
+      --background: {{ scheme.settings.background }};
+      --foreground: {{ scheme.settings.text }};
+      --muted: {{ scheme.settings.muted | default: scheme.settings.background }};
+      --muted-foreground: {{ scheme.settings.muted_text | default: scheme.settings.text }};
+      --accent: {{ scheme.settings.accent | default: scheme.settings.text }};
+      --accent-foreground: {{ scheme.settings.accent_text | default: scheme.settings.background }};
+      --border: {{ scheme.settings.border | default: scheme.settings.text }};
+      --ring: {{ scheme.settings.accent | default: scheme.settings.text }};
+
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+  {%- endfor -%}
+</style>

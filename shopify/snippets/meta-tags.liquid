@@ -1,0 +1,95 @@
+{% doc %}
+  Renders SEO meta tags, Open Graph, Twitter card, and JSON-LD structured
+  data appropriate for the current template (product, collection, article,
+  page, search, blog, index).
+
+  @example
+  {% render 'meta-tags' %}
+{% enddoc %}
+
+{%- liquid
+  assign og_title = page_title
+  assign og_url = canonical_url
+  assign og_type = 'website'
+  assign og_image = page_image | default: settings.share_image
+
+  case template.name
+    when 'product'
+      assign og_type = 'product'
+      assign og_image = product.featured_image | default: og_image
+      assign og_description = product.description | strip_html | truncatewords: 40
+    when 'article'
+      assign og_type = 'article'
+      assign og_image = article.image | default: og_image
+      assign og_description = article.excerpt_or_content | strip_html | truncatewords: 40
+    when 'collection'
+      assign og_image = collection.image | default: og_image
+      assign og_description = collection.description | strip_html | truncatewords: 40
+    else
+      assign og_description = page_description | default: shop.description
+  endcase
+-%}
+
+<title>
+  {{- page_title -}}
+  {%- if current_tags %} &ndash; {{ 'general.meta.tagged' | t }}: {{ current_tags | join: ', ' }}{% endif -%}
+  {%- if current_page != 1 %} &ndash; {{ 'general.pagination.page' | t: page: current_page }}{% endif -%}
+  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+</title>
+
+{%- if og_description != blank %}
+  <meta name="description" content="{{ og_description | escape }}">
+{%- endif %}
+
+<link rel="canonical" href="{{ canonical_url }}">
+
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:url" content="{{ og_url }}">
+<meta property="og:title" content="{{ og_title | escape }}">
+<meta property="og:type" content="{{ og_type }}">
+{%- if og_description != blank %}
+  <meta property="og:description" content="{{ og_description | escape }}">
+{%- endif %}
+{%- if og_image %}
+  <meta property="og:image" content="https:{{ og_image | image_url: width: 1200 }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="{{ 1200 | divided_by: og_image.aspect_ratio }}">
+{%- endif %}
+{%- if request.locale.iso_code %}
+  <meta property="og:locale" content="{{ request.locale.iso_code }}">
+{%- endif %}
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ og_title | escape }}">
+{%- if og_description != blank %}
+  <meta name="twitter:description" content="{{ og_description | escape }}">
+{%- endif %}
+{%- if og_image %}
+  <meta name="twitter:image" content="https:{{ og_image | image_url: width: 1200 }}">
+{%- endif %}
+
+{%- if template.name == 'product' and product %}
+  <script type="application/ld+json">
+    {{ product | structured_data }}
+  </script>
+{%- elsif template.name == 'collection' and collection %}
+  <script type="application/ld+json">
+    {{ collection | structured_data }}
+  </script>
+{%- elsif template.name == 'article' and article %}
+  <script type="application/ld+json">
+    {{ article | structured_data }}
+  </script>
+{%- elsif template.name == 'index' %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }}
+      {%- if settings.share_image %},
+      "logo": {{ settings.share_image | image_url: width: 500 | prepend: 'https:' | json }}
+      {%- endif %}
+    }
+  </script>
+{%- endif %}

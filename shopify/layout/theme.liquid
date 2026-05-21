@@ -1,42 +1,59 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+{%- liquid
+  assign rtl_locales = 'ar,he,fa,ur'
+  assign primary_lang = request.locale.iso_code | split: '-' | first
+  assign text_direction = 'ltr'
+  if rtl_locales contains primary_lang
+    assign text_direction = 'rtl'
+  endif
+-%}
+<html class="no-js" lang="{{ request.locale.iso_code }}" dir="{{ text_direction }}">
   <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    {%- assign default_scheme = settings.color_schemes | first -%}
+    <meta name="theme-color" content="{{ default_scheme.settings.background | default: '#ffffff' }}">
 
     <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
-    <link rel="preload" href="{{ 'bundle.css' | asset_url }}" as="style">
-    <link rel="preload" href="{{ 'bundle.js' | asset_url }}" as="script">
+    <link rel="dns-prefetch" href="https://monorail-edge.shopifysvc.com">
 
-    {% if settings.favicon %}
-      <link rel="shortcut icon" href="{{ settings.favicon | img_url: '32x32' }}" type="image/png">
-    {% endif %}
+    {%- if settings.favicon -%}
+      <link rel="icon" type="image/png" sizes="32x32" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+      <link rel="icon" type="image/png" sizes="16x16" href="{{ settings.favicon | image_url: width: 16, height: 16 }}">
+      <link rel="apple-touch-icon" sizes="180x180" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {%- endif -%}
 
-    <title>{{ page_title | escape }}</title>
+    {%- render 'meta-tags' -%}
+    {%- render 'css-variables' -%}
+    {%- render 'color-schemes' -%}
+    {%- render 'vite-tags' -%}
 
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
-    {% endif %}
+    <script>
+      document.documentElement.classList.replace('no-js', 'js');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion-reduce');
+      }
+    </script>
 
-    {{ 'bundle.css' | asset_url | stylesheet_tag }}
-
-    <!-- header hook for Shopify plugins -->
     {{ content_for_header }}
   </head>
 
-  <body>
-    <div {% unless request.page_type == 'captcha' %}id="app"{% endunless %}>
-      {% section 'header' %}
+  <body class="color-{{ default_scheme.id }} template-{{ template.name | handle }}">
+    <a class="skip-to-content" href="#main-content">
+      {{ 'general.accessibility.skip_to_content' | t }}
+    </a>
 
-      <main id="main" role="main">
-        {{ content_for_layout }}
-      </main>
+    {%- comment -%} TODO phase 3: swap to {% sections 'header-group' %} {%- endcomment -%}
+    {% section 'header' %}
 
-      {% section 'footer' %}
-    </div>
+    <main id="main-content" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
 
-    <!-- webpack bundle -->
-    <script src="{{ 'bundle.js' | asset_url }}" defer="defer"></script>
+    {%- comment -%} TODO phase 3: swap to {% sections 'footer-group' %} {%- endcomment -%}
+    {% section 'footer' %}
+
+    {%- comment -%} TODO phase 3: {% sections 'aside-group' %} for cart drawer, search drawer {%- endcomment -%}
   </body>
 </html>

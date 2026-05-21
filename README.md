@@ -1,46 +1,67 @@
-<!-- logo (start) -->
-<p align="center">
-  <img src="https://raw.githubusercontent.com/uicrooks/shopify-theme-lab/master/.github/img/logo.svg" width="250px">
-</p>
+# Topout Shopify Starter
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/uicrooks/shopify-theme-lab/master/.github/img/banner.svg" width="400px">
-</p>
-<!-- logo (end) -->
+Theme-blocks-first Liquid + Vue islands + Tailwind v4, built for Shopify Plus and heavy custom builds.
 
-<!-- badges (start) -->
-<p align="center">
-  <img src="https://img.shields.io/github/package-json/v/uicrooks/shopify-theme-lab?color=%236e78ff">
-  <img src="https://img.shields.io/github/package-json/dependency-version/uicrooks/shopify-theme-lab/vue?color=%234fc08d">
-  <img src="https://img.shields.io/github/package-json/dependency-version/uicrooks/shopify-theme-lab/tailwindcss?color=%2306b6d4">
-</p>
-<!-- badges (end) -->
+Originally forked from [uicrooks/shopify-theme-lab](https://github.com/uicrooks/shopify-theme-lab) (v4 branch). Modernized to align with Shopify's current theme architecture (theme blocks, section groups, color scheme groups, metaobject templates) and contemporary frontend tooling (Vite, Tailwind v4, TypeScript, Pinia).
 
-<!-- title / description (start) -->
-<h2 align="center">Shopify Theme Lab</h2>
+## Stack
 
-Shopify Theme Lab is a customizable modular development environment for blazing-fast Shopify theme creation. It is built on top of the [Shopify CLI](https://shopify.dev/themes/tools/cli) and extends it with additional workflow and building capabilities. By default, it's bundled with Vue.js and Tailwind CSS, but you can swap them for pretty much anything. Build a custom Shopify theme from scratch with a modern stack!
+- **Liquid** with `{% schema %}` theme blocks, section groups, color scheme groups, LiquidDoc
+- **Vue 3** as interactive islands only (cart drawer, predictive search, product configurator, B2B widgets) — phase 5
+- **Pinia** for global state — phase 5
+- **Tailwind v4** with CSS-first config via `@theme`
+- **Vite 5** as bundler with Shopify-aware manifest plugin that emits `snippets/vite-tags.liquid`
+- **TypeScript** strict mode
+- **Shopify CLI** for `theme dev`, `theme push`, `theme check`
 
-> If you are looking for the old Theme Lab it's here: [Legacy Version 3 branch](https://github.com/uicrooks/shopify-theme-lab/tree/legacy-v3)
-<!-- title / description (end) -->
+## Requirements
 
-<!-- docs (start) -->
-## Docs
+- Node 20+
+- [Shopify CLI](https://shopify.dev/themes/tools/cli)
 
-👉 You can find the documentation [here](https://uicrooks.github.io/shopify-theme-lab-docs)
-<!-- docs (end) -->
+## Quick start
 
-<!-- ecosystem (start) -->
-## Ecosystem
-| Project | Status | Description |
-| - | - | - |
-| [Shopify Theme Lab](https://github.com/uicrooks/shopify-theme-lab) | <img src="https://img.shields.io/github/package-json/v/uicrooks/shopify-theme-lab?color=%236e78ff"> | Modular development environment for blazing-fast Shopify theming |
-| [Shopify Foundation Theme](https://github.com/uicrooks/shopify-foundation-theme) | <img src="https://img.shields.io/github/package-json/v/uicrooks/shopify-foundation-theme?color=%236e78ff"> | A modern Shopify starter theme built with Vue and Tailwind CSS |
-| [Shopify Theme Lab Plugins](https://github.com/uicrooks/shopify-theme-lab-plugins) | <img src="https://img.shields.io/static/v1?label=version&message=misc&color=%236e78ff"> | Official Shopify Theme Lab plugins |
-<!-- ecosystem (end) -->
+```sh
+npm install
+npm run dev          # runs shopify theme dev + vite watch
+npm run build        # build assets, regenerate snippets/vite-tags.liquid
+npm run deploy       # build + theme push
+npm run deploy:new   # build + push as unpublished theme
+npm run lint         # eslint + stylelint + theme check
+npm run types        # vue-tsc strict type check
+```
 
-<!-- contributing (start) -->
-## Contributing
+## Architecture
 
-Everyone is welcome to make Shopify theme development better! Please read the [Contributing guide](.github/CONTRIBUTING.md) before creating issues or submitting pull requests.
-<!-- contributing (end) -->
+See `AGENTS.md` (also linked as `CLAUDE.md` and `copilot-instructions.md`) for the full Shopify Liquid + theme-blocks coding standards this project follows.
+
+```
+.
+├── shopify/             # Theme directory (push target)
+│   ├── assets/          # Vite output + static assets (gitignored except *static*)
+│   ├── blocks/          # Theme blocks — phase 2
+│   ├── config/          # Settings schema + data
+│   ├── layout/          # theme.liquid
+│   ├── locales/         # en.default.json + en.default.schema.json
+│   ├── sections/        # Modular sections (group files added phase 3)
+│   ├── snippets/        # Reusable liquid + auto-generated vite-tags.liquid
+│   └── templates/       # JSON templates
+├── src/                 # Frontend source
+│   ├── css/main.css     # Tailwind v4 entry with @theme tokens
+│   └── main.ts          # Vite entry, will host Vue island registry — phase 5
+├── vite.config.ts
+├── tsconfig.json
+└── eslint.config.js
+```
+
+## Roadmap
+
+- **Phase 1** ✓ Foundation — Vite, Tailwind v4, modernized layout, color schemes, settings, locales
+- **Phase 2** Theme blocks library — atomic blocks (text, image, button, group, product-*, collection-*)
+- **Phase 3** Sections — populate empty `main-*`, add header/footer/aside section groups, merchandising sections
+- **Phase 4** Customer accounts (JSON conversion), metaobject templates, B2B blocks
+- **Phase 5** Vue islands — Pinia store, cart drawer, predictive search, product form, B2B quick-order
+
+## License
+
+MIT

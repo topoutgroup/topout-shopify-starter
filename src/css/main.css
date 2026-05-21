@@ -1,10 +1,83 @@
-/**
- * entry file for Tailwind CSS
- * and other style files
- */
-@import "tailwindcss/base";
-@import "tailwindcss/components";
+@import "tailwindcss";
 
-/* @import "my-file"; */
+@source "../../shopify/**/*.liquid";
+@source "../**/*.{js,ts,vue}";
 
-@import "tailwindcss/utilities";
+@theme {
+  --font-sans: var(--font-body, ui-sans-serif, system-ui, sans-serif);
+  --font-heading: var(--font-heading, ui-sans-serif, system-ui, sans-serif);
+
+  --color-background: var(--background, oklch(100% 0 0));
+  --color-foreground: var(--foreground, oklch(15% 0 0));
+  --color-muted: var(--muted, oklch(95% 0 0));
+  --color-muted-foreground: var(--muted-foreground, oklch(45% 0 0));
+  --color-accent: var(--accent, oklch(60% 0.2 250));
+  --color-accent-foreground: var(--accent-foreground, oklch(100% 0 0));
+  --color-border: var(--border, oklch(90% 0 0));
+  --color-ring: var(--ring, oklch(60% 0.2 250));
+  --color-success: var(--success, oklch(65% 0.15 145));
+  --color-warning: var(--warning, oklch(75% 0.15 80));
+  --color-danger: var(--danger, oklch(60% 0.22 25));
+
+  --radius-sm: calc(var(--radius, 0.5rem) - 0.25rem);
+  --radius-md: var(--radius, 0.5rem);
+  --radius-lg: calc(var(--radius, 0.5rem) + 0.25rem);
+
+  --container-page: var(--page-width, 80rem);
+
+  --spacing-section: var(--section-spacing, 4rem);
+}
+
+@layer base {
+  :where(html) {
+    color-scheme: light dark;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(body) {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    min-height: 100dvh;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+
+  :where(p) {
+    text-wrap: pretty;
+  }
+
+  :where(:focus-visible) {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  .motion-reduce *,
+  .motion-reduce *::before,
+  .motion-reduce *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .skip-to-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0.75rem 1rem;
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+    z-index: 100;
+    transform: translateY(-200%);
+    transition: transform 150ms ease;
+  }
+
+  .skip-to-content:focus {
+    transform: translateY(0);
+  }
+}

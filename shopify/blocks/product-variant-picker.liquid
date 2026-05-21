@@ -1,7 +1,17 @@
 {% doc %}
-  Renders the variant picker for the closest product. Uses native form
-  controls in phase 2; a Vue-driven variant picker with live media/price
-  updates lands in phase 5.
+  Renders the variant picker for the closest product. Three render modes:
+
+  - `pills` — radio button grid (default for short option lists)
+  - `swatches` — color circle grid when the option is named "Color"
+  - `dropdown` — native <select> for long option lists
+
+  An auto-dropdown threshold switches any option with more values than the
+  threshold into a dropdown regardless of the configured style, so products
+  with very large option sets (e.g. apparel with 30 sizes, configurators
+  with 50+ choices) stay usable without overflowing the layout.
+
+  Vue ProductForm.vue takes over with reactive variant resolution when the
+  parent main-product section is upgraded to a Vue island.
 
   @example
   {% content_for 'block', type: 'product-variant-picker', id: 'variant-picker' %}
@@ -10,18 +20,38 @@
 {%- liquid
   assign product_ref = closest.product
   assign selected = product_ref.selected_or_first_available_variant
+  assign style = block.settings.style
+  assign auto_dropdown_at = block.settings.auto_dropdown_threshold | default: 15
 -%}
 
 <div class="product-variant-picker" data-component="variant-picker" {{ block.shopify_attributes }}>
   {%- unless product_ref.has_only_default_variant -%}
     {%- for option in product_ref.options_with_values -%}
+      {%- liquid
+        assign effective_style = style
+        if option.values.size > auto_dropdown_at
+          assign effective_style = 'dropdown'
+        endif
+      -%}
+
       <fieldset class="product-variant-picker__option">
         <legend class="product-variant-picker__legend">
           <span class="product-variant-picker__name">{{ option.name }}</span>
           <span class="product-variant-picker__value" data-option-value>{{ option.selected_value | escape }}</span>
         </legend>
 
-        {%- if block.settings.style == 'swatches' and option.name == 'Color' -%}
+        {%- if effective_style == 'dropdown' -%}
+          <select
+            class="product-variant-picker__select"
+            name="option-{{ option.position }}"
+            data-option-position="{{ option.position }}"
+          >
+            {%- for value in option.values -%}
+              <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>{{ value | escape }}</option>
+            {%- endfor -%}
+          </select>
+
+        {%- elsif effective_style == 'swatches' and option.name == 'Color' -%}
           <div class="product-variant-picker__swatches">
             {%- for value in option.values -%}
               <label class="product-variant-picker__swatch">
@@ -36,6 +66,7 @@
               </label>
             {%- endfor -%}
           </div>
+
         {%- else -%}
           <div class="product-variant-picker__pills">
             {%- for value in option.values -%}
@@ -101,6 +132,17 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+  .product-variant-picker__select {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: inherit;
+    font-size: 0.9375rem;
+    font-family: inherit;
+  }
   .visually-hidden {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -117,9 +159,20 @@
       "label": "t:blocks.product_variant_picker.settings.style.label",
       "options": [
         { "value": "pills", "label": "t:blocks.product_variant_picker.settings.style.options.pills" },
-        { "value": "swatches", "label": "t:blocks.product_variant_picker.settings.style.options.swatches" }
+        { "value": "swatches", "label": "t:blocks.product_variant_picker.settings.style.options.swatches" },
+        { "value": "dropdown", "label": "t:blocks.product_variant_picker.settings.style.options.dropdown" }
       ],
       "default": "pills"
+    },
+    {
+      "type": "range",
+      "id": "auto_dropdown_threshold",
+      "label": "t:blocks.product_variant_picker.settings.auto_dropdown_threshold.label",
+      "info": "t:blocks.product_variant_picker.settings.auto_dropdown_threshold.info",
+      "min": 5,
+      "max": 50,
+      "step": 1,
+      "default": 15
     }
   ],
   "presets": [

@@ -1,0 +1,148 @@
+{% doc %}
+  Renders the sibling-product switcher for a Combined Listing parent
+  product. Reads `product.metafields.shopify.combined_listing` —
+  the metafield Shopify writes when the Combined Listings app groups
+  multiple child products under a parent listing.
+
+  Renders nothing when:
+    - The product is not a Combined Listing parent
+    - The parent has no children
+
+  Style: swatches when the grouping option is `Color`, otherwise pills.
+  Each entry links to the child product's URL.
+
+  See: https://help.shopify.com/en/manual/products/combined-listings-app
+
+  @example
+  {% content_for 'block', type: 'combined-listing-picker', id: 'combined-picker' %}
+{% enddoc %}
+
+{%- liquid
+  assign role = product.metafields.shopify.combined_listing_role.value
+  assign combined = product.metafields.shopify.combined_listing.value
+  assign products_list = combined.products
+  assign option_name = combined.option | default: 'Style'
+-%}
+
+{%- if role == 'parent' and products_list.size > 0 -%}
+  <fieldset class="combined-picker" {{ block.shopify_attributes }}>
+    <legend class="combined-picker__legend">
+      <span class="combined-picker__name">{{ option_name | escape }}</span>
+      <span class="combined-picker__value" data-combined-value>{{ product.title | escape }}</span>
+    </legend>
+
+    {%- if block.settings.style == 'swatches' or option_name == 'Color' -%}
+      <div class="combined-picker__swatches" role="list">
+        {%- for child in products_list -%}
+          {%- assign swatch_color = child.metafields.shopify.color-pattern.value | first -%}
+          <a
+            href="{{ child.url }}"
+            class="combined-picker__swatch{% if child.id == product.id %} combined-picker__swatch--current{% endif %}"
+            {% if child.id == product.id %}aria-current="page"{% endif %}
+            aria-label="{{ child.title | escape }}"
+            role="listitem"
+          >
+            <span style="background-color: {{ swatch_color | default: child.title | downcase | replace: ' ', '' }};" aria-hidden="true"></span>
+            <span class="visually-hidden">{{ child.title | escape }}</span>
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <div class="combined-picker__pills" role="list">
+        {%- for child in products_list -%}
+          <a
+            href="{{ child.url }}"
+            class="combined-picker__pill{% if child.id == product.id %} combined-picker__pill--current{% endif %}"
+            {% if child.id == product.id %}aria-current="page"{% endif %}
+            role="listitem"
+          >
+            {{ child.title | escape }}
+            {%- unless child.available -%} <small>· {{ 'products.sold_out' | t }}</small>{%- endunless -%}
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </fieldset>
+{%- endif -%}
+
+{% stylesheet %}
+  .combined-picker { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .combined-picker__legend {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  .combined-picker__name { font-weight: 600; font-size: 0.875rem; }
+  .combined-picker__value { color: var(--color-muted-foreground); font-size: 0.875rem; }
+  .combined-picker__pills,
+  .combined-picker__swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .combined-picker__pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.875rem;
+  }
+  .combined-picker__pill:hover,
+  .combined-picker__pill--current {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .combined-picker__pill small { color: var(--color-muted-foreground); margin-left: 0.25rem; }
+
+  .combined-picker__swatch {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    text-decoration: none;
+  }
+  .combined-picker__swatch > span:not(.visually-hidden) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    display: block;
+  }
+  .combined-picker__swatch:hover > span:not(.visually-hidden),
+  .combined-picker__swatch--current > span:not(.visually-hidden) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.combined_listing_picker.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.combined_listing_picker.settings.paragraph.content"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:blocks.combined_listing_picker.settings.style.label",
+      "options": [
+        { "value": "auto", "label": "t:blocks.combined_listing_picker.settings.style.options.auto" },
+        { "value": "pills", "label": "t:blocks.combined_listing_picker.settings.style.options.pills" },
+        { "value": "swatches", "label": "t:blocks.combined_listing_picker.settings.style.options.swatches" }
+      ],
+      "default": "auto"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.combined_listing_picker.name" }
+  ]
+}
+{% endschema %}

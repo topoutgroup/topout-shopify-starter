@@ -121,6 +121,22 @@ The theme follows the conventions Shopify's AI block builder expects when genera
 - Every major section accepts `@theme` blocks, giving the AI insertion points across `main-product`, `main-collection`, `main-cart`, `main-search`, `main-index`, `main-page`, `main-blog`, `main-article`, `main-list-collections`, `rich-text`, `image-with-text`, `metaobject`, `featured-product`, `featured-collection`, `newsletter`, and `video`
 - Sections with deliberately fixed block structures (`slideshow` → slides, `multicolumn` → columns, `collapsible-content` → rows, `announcement-bar` → messages, `header`/`footer` → menu/text/newsletter/social) keep their typed blocks so generated content does not break the layout
 
+## High-variant products and Combined Listings
+
+- The default `product-variant-picker` block auto-switches any option with more values than the configured threshold (default 15) to a native `<select>` dropdown. Keeps PDPs usable on configurators with dozens of sizes / materials / specs without overflowing the layout. Override per-product by changing the threshold or forcing `style: dropdown` in the block settings.
+- For products with more variants than Shopify's per-product cap (currently 100), use Shopify's [Combined Listings app](https://help.shopify.com/en/manual/products/combined-listings-app). The starter ships a `combined-listing-picker` block that reads `product.metafields.shopify.combined_listing` and renders sibling-product swatches or pills on the parent listing. The block is included in `main-product`'s default block order; it renders nothing on regular (non-parent) products, so there's no behavioral change for normal PDPs.
+- The Vue `ProductForm.vue` island auto-resolves the active variant from option-value state via a JS lookup against the product JSON, so reactive variant resolution scales beyond what radio-button enumeration would.
+
+## Theme presets / style variants
+
+`config/settings_data.json` ships with the `current` + `presets` structure Shopify themes need to expose multiple brand looks in the editor. Three presets are included as starting points:
+
+- **Default** — neutral light + dark color scheme pair, balanced typography, drawer cart
+- **Bold** — saturated brand palette, larger type scale (1.414), wider page width, squared corners
+- **Minimal** — Helvetica, tight type scale, no animations, minimal product-card chrome
+
+To add your own preset, copy the structure of any existing preset block, give it a name, and edit the settings. The new preset appears in the theme editor's "Theme settings" picker for merchants to switch with one click.
+
 ## Architecture phases
 
 - **Phase 1** ✓ Foundation — Vite, Tailwind v4, modernized layout, color schemes, settings, locales

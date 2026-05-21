@@ -381,7 +381,28 @@
           "label": "Style",
           "options": {
             "pills": "Pills",
-            "swatches": "Swatches (for Color option)"
+            "swatches": "Swatches (for Color option)",
+            "dropdown": "Dropdown"
+          }
+        },
+        "auto_dropdown_threshold": {
+          "label": "Auto-dropdown threshold",
+          "info": "Options with more values than this are rendered as a dropdown regardless of the style above. Keeps the picker usable for high-variant products."
+        }
+      }
+    },
+    "combined_listing_picker": {
+      "name": "Combined listing picker",
+      "settings": {
+        "paragraph": {
+          "content": "For Combined Listing parent products. Renders sibling products as a swatch / pill grid. Reads product.metafields.shopify.combined_listing. Renders nothing on regular products."
+        },
+        "style": {
+          "label": "Style",
+          "options": {
+            "auto": "Auto (swatches if Color, otherwise pills)",
+            "pills": "Pills",
+            "swatches": "Swatches"
           }
         }
       }

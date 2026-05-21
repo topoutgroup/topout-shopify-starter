@@ -1,1 +1,152 @@
-{}
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "background": "#ffffff",
+            "background_gradient": "#ffffff",
+            "text": "#121212",
+            "muted": "#f4f4f4",
+            "muted_text": "#6b6b6b",
+            "accent": "#1e40af",
+            "accent_text": "#ffffff",
+            "border": "#e5e5e5"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "background": "#121212",
+            "background_gradient": "#121212",
+            "text": "#ffffff",
+            "muted": "#1f1f1f",
+            "muted_text": "#a1a1a1",
+            "accent": "#60a5fa",
+            "accent_text": "#0a0a0a",
+            "border": "#2a2a2a"
+          }
+        }
+      },
+      "type_heading_font": "assistant_n7",
+      "type_body_font": "assistant_n4",
+      "type_base_size": 16,
+      "type_scale_ratio": "1.25",
+      "layout_page_width": 1280,
+      "layout_container_padding": 16,
+      "layout_section_spacing": 64,
+      "layout_corner_radius": 8,
+      "cart_type": "drawer",
+      "cart_show_vendor": false,
+      "cart_show_note": true,
+      "search_predictive_enabled": true,
+      "search_predictive_limit": 6,
+      "search_show_collections": true,
+      "search_show_pages": true,
+      "b2b_enabled": false,
+      "b2b_show_company_switcher": true,
+      "b2b_show_quick_order": true,
+      "b2b_show_net_terms": true,
+      "animations_reveal_on_scroll": true,
+      "animations_hover_elements": true
+    },
+    "Bold": {
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "background": "#fef3c7",
+            "background_gradient": "#fef3c7",
+            "text": "#1f2937",
+            "muted": "#fde68a",
+            "muted_text": "#78350f",
+            "accent": "#dc2626",
+            "accent_text": "#ffffff",
+            "border": "#fbbf24"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "background": "#1f2937",
+            "background_gradient": "#1f2937",
+            "text": "#fef3c7",
+            "muted": "#374151",
+            "muted_text": "#fbbf24",
+            "accent": "#f97316",
+            "accent_text": "#0a0a0a",
+            "border": "#4b5563"
+          }
+        }
+      },
+      "type_heading_font": "futura_n7",
+      "type_body_font": "assistant_n4",
+      "type_base_size": 17,
+      "type_scale_ratio": "1.414",
+      "layout_page_width": 1440,
+      "layout_container_padding": 24,
+      "layout_section_spacing": 96,
+      "layout_corner_radius": 0,
+      "cart_type": "drawer",
+      "cart_show_vendor": true,
+      "cart_show_note": true,
+      "search_predictive_enabled": true,
+      "search_predictive_limit": 8,
+      "search_show_collections": true,
+      "search_show_pages": true,
+      "b2b_enabled": false,
+      "b2b_show_company_switcher": true,
+      "b2b_show_quick_order": true,
+      "b2b_show_net_terms": true,
+      "animations_reveal_on_scroll": true,
+      "animations_hover_elements": true
+    },
+    "Minimal": {
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "background": "#fafafa",
+            "background_gradient": "#fafafa",
+            "text": "#0a0a0a",
+            "muted": "#f0f0f0",
+            "muted_text": "#525252",
+            "accent": "#0a0a0a",
+            "accent_text": "#fafafa",
+            "border": "#e5e5e5"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "background": "#0a0a0a",
+            "background_gradient": "#0a0a0a",
+            "text": "#fafafa",
+            "muted": "#171717",
+            "muted_text": "#a3a3a3",
+            "accent": "#fafafa",
+            "accent_text": "#0a0a0a",
+            "border": "#262626"
+          }
+        }
+      },
+      "type_heading_font": "helvetica_n4",
+      "type_body_font": "helvetica_n4",
+      "type_base_size": 15,
+      "type_scale_ratio": "1.2",
+      "layout_page_width": 1200,
+      "layout_container_padding": 16,
+      "layout_section_spacing": 48,
+      "layout_corner_radius": 2,
+      "cart_type": "drawer",
+      "cart_show_vendor": false,
+      "cart_show_note": false,
+      "search_predictive_enabled": true,
+      "search_predictive_limit": 5,
+      "search_show_collections": false,
+      "search_show_pages": false,
+      "b2b_enabled": false,
+      "b2b_show_company_switcher": true,
+      "b2b_show_quick_order": true,
+      "b2b_show_net_terms": true,
+      "animations_reveal_on_scroll": false,
+      "animations_hover_elements": false
+    }
+  }
+}

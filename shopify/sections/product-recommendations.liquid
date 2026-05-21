@@ -1,0 +1,120 @@
+<section
+  class="product-recommendations color-{{ section.settings.color_scheme }}"
+  data-component="product-recommendations"
+  data-product-id="{{ product.id }}"
+  data-limit="{{ section.settings.products_to_show }}"
+  data-intent="{{ section.settings.intent }}"
+>
+  <div class="product-recommendations__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="product-recommendations__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- liquid
+      assign limit = section.settings.products_to_show | default: 4
+      assign url = '/recommendations/products?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&limit=' | append: limit | append: '&intent=' | append: section.settings.intent
+    -%}
+
+    <div class="product-recommendations__results" data-results data-fetch-url="{{ url }}">
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+        <ul class="product-recommendations__grid" style="--columns: {{ section.settings.products_to_show }};" role="list">
+          {%- for product in recommendations.products -%}
+            <li>
+              <article class="product-card">
+                <a class="product-card__media" href="{{ product.url }}" style="--aspect-ratio: 1;">
+                  {%- if product.featured_image -%}
+                    {{ product.featured_image | image_url: width: 800 | image_tag:
+                      loading: 'lazy',
+                      sizes: '(min-width: 768px) 25vw, 50vw',
+                      widths: '300, 400, 600, 800',
+                      alt: product.featured_image.alt | default: product.title,
+                      class: 'product-card__img'
+                    }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+                  {%- endif -%}
+                </a>
+                <div class="product-card__body">
+                  <h3 class="product-card__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+                  {%- render 'price', product: product, show_unit_price: false, show_badges: false -%}
+                </div>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .product-recommendations {
+    background: var(--background);
+    color: var(--foreground);
+    padding: var(--section-spacing) var(--container-padding);
+  }
+  .product-recommendations__inner { max-width: var(--page-width); margin-inline: auto; display: grid; gap: 1.5rem; }
+  .product-recommendations__heading { font-family: var(--font-heading); font-size: clamp(1.25rem, 2.5vw, 1.875rem); margin: 0; }
+  .product-recommendations__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  @media (min-width: 768px) {
+    .product-recommendations__grid { grid-template-columns: repeat(var(--columns, 4), 1fr); }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.querySelectorAll('[data-component="product-recommendations"][data-fetch-on-mount!="false"]').forEach((el) => {
+    const results = el.querySelector('[data-results]');
+    if (!results || results.children.length > 0) return;
+    const url = results.dataset.fetchUrl;
+    if (!url) return;
+    fetch(url)
+      .then((r) => r.text())
+      .then((html) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const fresh = doc.querySelector('[data-results]');
+        if (fresh) results.innerHTML = fresh.innerHTML;
+      })
+      .catch(() => {});
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.product_recommendations.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "You may also like" },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "t:sections.product_recommendations.settings.intent.label",
+      "options": [
+        { "value": "related", "label": "t:sections.product_recommendations.settings.intent.options.related" },
+        { "value": "complementary", "label": "t:sections.product_recommendations.settings.intent.options.complementary" }
+      ],
+      "default": "related"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "t:sections.featured_collection.settings.products_to_show.label",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "enabled_on": { "templates": ["product"] },
+  "presets": [
+    { "name": "t:sections.product_recommendations.name" }
+  ]
+}
+{% endschema %}

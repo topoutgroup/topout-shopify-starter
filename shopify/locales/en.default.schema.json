@@ -313,7 +313,20 @@
     "main_customer_reset": { "name": "Customer reset password" },
     "main_customer_activate": { "name": "Customer activate account" },
     "main_customer_addresses": { "name": "Customer addresses" },
-    "main_customer_order": { "name": "Customer order" }
+    "main_customer_order": { "name": "Customer order" },
+    "product_recommendations": {
+      "name": "Recommendations",
+      "settings": {
+        "intent": {
+          "label": "Recommendation intent",
+          "options": {
+            "related": "Related",
+            "complementary": "Complementary"
+          }
+        }
+      }
+    },
+    "recently_viewed": { "name": "Recently viewed" }
   },
   "blocks": {
     "text": { "name": "Text" },
@@ -391,6 +404,39 @@
         }
       }
     },
+    "quick_add": { "name": "Quick add" },
+    "free_shipping_bar": {
+      "name": "Free shipping bar",
+      "settings": {
+        "threshold": {
+          "label": "Free shipping threshold",
+          "info": "Cart subtotal needed to qualify for free shipping. Value is interpreted in your store's currency."
+        }
+      }
+    },
+    "cart_discount": { "name": "Discount code input" },
+    "product_selling_plan": { "name": "Selling plan" },
+    "pickup_availability": {
+      "name": "Pickup availability",
+      "settings": {
+        "show_details": { "label": "Show store details" }
+      }
+    },
+    "mega_menu": {
+      "name": "Mega menu",
+      "settings": {
+        "menu": { "label": "Source menu" },
+        "feature_header": { "content": "Featured" },
+        "image_caption": { "label": "Image caption" }
+      }
+    },
+    "bundle_components": {
+      "name": "Bundle components",
+      "settings": {
+        "link_components": { "label": "Link components to their product pages" }
+      }
+    },
+    "shop_pay_installments": { "name": "Shop Pay installments" },
     "combined_listing_picker": {
       "name": "Combined listing picker",
       "settings": {

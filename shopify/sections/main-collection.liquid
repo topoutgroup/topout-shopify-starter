@@ -34,18 +34,56 @@
                   <div class="facet__values">
                     {%- case filter.type -%}
                       {%- when 'list', 'boolean' -%}
-                        {%- for value in filter.values -%}
-                          <label class="facet__value">
-                            <input
-                              type="checkbox"
-                              name="{{ value.param_name }}"
-                              value="{{ value.value }}"
-                              {% if value.active %}checked{% endif %}
-                              {% if value.count == 0 and value.active == false %}disabled{% endif %}
-                            >
-                            <span>{{ value.label }} <em>({{ value.count }})</em></span>
-                          </label>
-                        {%- endfor -%}
+                        {%- liquid
+                          assign has_visuals = false
+                          for v in filter.values
+                            if v.image or v.swatch
+                              assign has_visuals = true
+                              break
+                            endif
+                          endfor
+                        -%}
+
+                        {%- if has_visuals -%}
+                          <div class="facet__visuals">
+                            {%- for value in filter.values -%}
+                              <label class="facet__visual{% if value.active %} facet__visual--active{% endif %}{% if value.count == 0 and value.active == false %} facet__visual--disabled{% endif %}">
+                                <input
+                                  type="checkbox"
+                                  name="{{ value.param_name }}"
+                                  value="{{ value.value }}"
+                                  {% if value.active %}checked{% endif %}
+                                  {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                                >
+                                {%- if value.swatch.image -%}
+                                  <span class="facet__swatch facet__swatch--image">
+                                    {{ value.swatch.image | image_url: width: 64, height: 64 | image_tag: loading: 'lazy', alt: value.label, sizes: '32px', widths: '32, 64, 96' }}
+                                  </span>
+                                {%- elsif value.swatch.color -%}
+                                  <span class="facet__swatch facet__swatch--color" style="background: {{ value.swatch.color }};" aria-hidden="true"></span>
+                                {%- elsif value.image -%}
+                                  <span class="facet__swatch facet__swatch--image">
+                                    {{ value.image | image_url: width: 64, height: 64 | image_tag: loading: 'lazy', alt: value.label, sizes: '32px', widths: '32, 64, 96' }}
+                                  </span>
+                                {%- endif -%}
+                                <span class="facet__visual-label">{{ value.label }} <em>({{ value.count }})</em></span>
+                              </label>
+                            {%- endfor -%}
+                          </div>
+                        {%- else -%}
+                          {%- for value in filter.values -%}
+                            <label class="facet__value">
+                              <input
+                                type="checkbox"
+                                name="{{ value.param_name }}"
+                                value="{{ value.value }}"
+                                {% if value.active %}checked{% endif %}
+                                {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                              >
+                              <span>{{ value.label }} <em>({{ value.count }})</em></span>
+                            </label>
+                          {%- endfor -%}
+                        {%- endif -%}
                       {%- when 'price_range' -%}
                         <div class="facet__price-range">
                           <input type="number" name="{{ filter.min_value.param_name }}" placeholder="Min" min="0" max="{{ filter.range_max | money_without_currency | replace: ',', '' }}" value="{{ filter.min_value.value }}">
@@ -155,6 +193,23 @@
   .facet__value em { color: var(--muted-foreground); font-style: normal; }
   .facet__price-range { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .facet__price-range input { padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); color: inherit; }
+  .facet__visuals { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .facet__visual { position: relative; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; gap: 0.25rem; font-size: 0.75rem; }
+  .facet__visual input { position: absolute; opacity: 0; pointer-events: none; }
+  .facet__swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: inline-block;
+    overflow: hidden;
+  }
+  .facet__swatch--image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .facet__visual input:checked + .facet__swatch,
+  .facet__visual:hover .facet__swatch { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+  .facet__visual--disabled { opacity: 0.4; cursor: not-allowed; }
+  .facet__visual-label { color: var(--muted-foreground); }
+  .facet__visual-label em { font-style: normal; }
   .main-collection__toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
   .main-collection__count { margin: 0; color: var(--muted-foreground); font-size: 0.875rem; }
   .main-collection__sort { display: flex; gap: 0.5rem; align-items: center; font-size: 0.875rem; }

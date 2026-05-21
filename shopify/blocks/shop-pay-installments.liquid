@@ -1,0 +1,38 @@
+{% doc %}
+  Renders Shop Pay installment availability for the closest product
+  using the `<shopify-payment-terms>` web component. Shopify auto-
+  injects the script when Shop Pay Installments is enabled on the
+  shop; the component reads the variant ID off the surrounding form
+  or via the `variant-id` attribute.
+
+  @example
+  {% content_for 'block', type: 'shop-pay-installments', id: 'installments' %}
+{% enddoc %}
+
+{%- liquid
+  assign variant = closest.product.selected_or_first_available_variant
+-%}
+
+{%- if variant -%}
+  <div class="shop-pay-installments" data-component="shop-pay-installments" {{ block.shopify_attributes }}>
+    <shopify-payment-terms variant-id="{{ variant.id }}" shopify-meta='{ "type": "shopify-installments", "shop_pay_installments": { "available": true } }'>
+      {%- comment -%} Fallback rendered before the script registers. {%- endcomment -%}
+      <p class="shop-pay-installments__fallback">{{ 'products.installments' | t | default: 'Pay in installments with Shop Pay' }}</p>
+    </shopify-payment-terms>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .shop-pay-installments { font-size: 0.875rem; }
+  .shop-pay-installments__fallback { margin: 0; color: var(--color-muted-foreground); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.shop_pay_installments.name",
+  "settings": [],
+  "presets": [
+    { "name": "t:blocks.shop_pay_installments.name" }
+  ]
+}
+{% endschema %}

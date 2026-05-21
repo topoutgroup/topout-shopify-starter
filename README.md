@@ -121,6 +121,27 @@ The theme follows the conventions Shopify's AI block builder expects when genera
 - Every major section accepts `@theme` blocks, giving the AI insertion points across `main-product`, `main-collection`, `main-cart`, `main-search`, `main-index`, `main-page`, `main-blog`, `main-article`, `main-list-collections`, `rich-text`, `image-with-text`, `metaobject`, `featured-product`, `featured-collection`, `newsletter`, and `video`
 - Sections with deliberately fixed block structures (`slideshow` → slides, `multicolumn` → columns, `collapsible-content` → rows, `announcement-bar` → messages, `header`/`footer` → menu/text/newsletter/social) keep their typed blocks so generated content does not break the layout
 
+## Conversion-oriented blocks and sections
+
+In addition to the structural sections / blocks, the starter ships ready-to-use commerce surfaces:
+
+| Surface | What it does |
+| - | - |
+| `blocks/free-shipping-bar` | Progress bar toward a merchant-set free-shipping threshold |
+| `blocks/cart-discount` | Discount code input on cart / cart drawer with active-code chips |
+| `blocks/product-selling-plan` | Subscription / prepaid selling plan picker (auto-detects `product.selling_plan_groups`) |
+| `blocks/pickup-availability` | Local-pickup status using `<shopify-pickup-availability>` + SSR fallback |
+| `blocks/bundle-components` | Native bundle component list (auto-detects `product.requires_components`) |
+| `blocks/combined-listing-picker` | Sibling-product swatch grid for [Combined Listings](https://help.shopify.com/en/manual/products/combined-listings-app) parents |
+| `blocks/quick-add` | One-click add Vue island for product cards / collection grids |
+| `blocks/mega-menu` | Multi-column dropdown with images + featured product for the header |
+| `blocks/shop-pay-installments` | Shop Pay installment messaging via `<shopify-payment-terms>` |
+| `sections/product-recommendations` | `/recommendations/products.json` related-products grid (PDP) |
+| `sections/recently-viewed` | `localStorage`-backed history grid (any page) |
+| `templates/gift_card.liquid` | Printable gift card with QR + Apple Wallet pass + branded styling |
+| Visual filters | `main-collection` facets auto-render swatch images + colors when `filter.values[].image` / `swatch.color` / `swatch.image` are set in [Shopify's Search & Discovery app](https://help.shopify.com/en/manual/online-store/search-and-discovery/filters#visual-filters) |
+| Hreflang tags | `snippets/meta-tags.liquid` emits `<link rel="alternate" hreflang>` for every `localization.available_languages` entry |
+
 ## High-variant products and Combined Listings
 
 - The default `product-variant-picker` block auto-switches any option with more values than the configured threshold (default 15) to a native `<select>` dropdown. Keeps PDPs usable on configurators with dozens of sizes / materials / specs without overflowing the layout. Override per-product by changing the threshold or forcing `style: dropdown` in the block settings.

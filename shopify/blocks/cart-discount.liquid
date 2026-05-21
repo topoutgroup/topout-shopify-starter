@@ -1,0 +1,95 @@
+{% doc %}
+  Discount code input. Submits to /discount/{code} which Shopify
+  resolves by redirecting back with the discount applied to the cart.
+  Active cart-level discounts are listed below the input with a
+  remove link.
+
+  @example
+  {% content_for 'block', type: 'cart-discount', id: 'discount' %}
+{% enddoc %}
+
+<div class="cart-discount" data-component="cart-discount" {{ block.shopify_attributes }}>
+  <form action="/discount" method="get" class="cart-discount__form">
+    <label for="cart-discount-{{ block.id }}" class="visually-hidden">{{ 'cart.discount.label' | t }}</label>
+    <input
+      id="cart-discount-{{ block.id }}"
+      name="redirect"
+      type="text"
+      placeholder="{{ 'cart.discount.placeholder' | t }}"
+      autocomplete="off"
+      data-discount-input
+    >
+    <button type="submit" class="button button--secondary" data-discount-submit>
+      {{ 'cart.discount.apply' | t }}
+    </button>
+  </form>
+
+  {%- if cart.cart_level_discount_applications.size > 0 -%}
+    <ul class="cart-discount__active" role="list">
+      {%- for discount in cart.cart_level_discount_applications -%}
+        <li>
+          <span class="cart-discount__tag">{{ discount.title }} ({{ discount.total_allocated_amount | money }})</span>
+          <a href="{{ routes.cart_url }}?discount=" class="cart-discount__remove" aria-label="{{ 'cart.discount.remove' | t }}">&times;</a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .cart-discount { display: grid; gap: 0.5rem; }
+  .cart-discount__form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+  }
+  .cart-discount__form input {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    min-height: 44px;
+  }
+  .cart-discount__active { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cart-discount__active li { display: inline-flex; align-items: center; gap: 0.25rem; }
+  .cart-discount__tag {
+    padding: 0.25rem 0.5rem;
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+  }
+  .cart-discount__remove {
+    color: var(--color-muted-foreground);
+    text-decoration: none;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .cart-discount__remove:hover { color: var(--color-danger); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('submit', (e) => {
+    const form = e.target.closest('.cart-discount__form');
+    if (!form) return;
+    e.preventDefault();
+    const input = form.querySelector('[data-discount-input]');
+    const code = (input?.value || '').trim();
+    if (!code) return;
+    window.location.href = '/discount/' + encodeURIComponent(code) + '?redirect=' + encodeURIComponent(window.location.pathname);
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:blocks.cart_discount.name",
+  "settings": [],
+  "presets": [
+    { "name": "t:blocks.cart_discount.name" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,81 @@
+{% doc %}
+  Renders a progress bar toward the merchant-set free-shipping threshold.
+  Reads cart.total_price (in cents) at render time. After every cart
+  change the surrounding island/cart-drawer re-renders, keeping the bar
+  fresh.
+
+  @example
+  {% content_for 'block', type: 'free-shipping-bar', id: 'shipping-bar' %}
+{% enddoc %}
+
+{%- liquid
+  assign threshold_cents = block.settings.threshold | times: 100
+  assign current = cart.total_price | default: 0
+  assign remaining = threshold_cents | minus: current
+  assign percent = 100
+  if remaining > 0
+    assign percent = current | times: 100 | divided_by: threshold_cents
+  endif
+-%}
+
+<div
+  class="free-shipping-bar"
+  data-component="free-shipping-bar"
+  data-threshold="{{ threshold_cents }}"
+  {{ block.shopify_attributes }}
+>
+  {%- if remaining > 0 -%}
+    <p class="free-shipping-bar__message">
+      {{ 'cart.free_shipping_progress' | t: amount: remaining | money }}
+    </p>
+  {%- else -%}
+    <p class="free-shipping-bar__message free-shipping-bar__message--qualified">
+      {{ 'cart.free_shipping_qualified' | t }}
+    </p>
+  {%- endif -%}
+
+  <div class="free-shipping-bar__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}">
+    <div class="free-shipping-bar__fill" style="--progress: {{ percent }}%;"></div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .free-shipping-bar { display: grid; gap: 0.5rem; }
+  .free-shipping-bar__message { margin: 0; font-size: 0.875rem; color: var(--color-foreground); }
+  .free-shipping-bar__message--qualified { color: var(--color-success); font-weight: 600; }
+  .free-shipping-bar__track {
+    width: 100%;
+    height: 6px;
+    background: var(--color-muted);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .free-shipping-bar__fill {
+    width: var(--progress, 0%);
+    height: 100%;
+    background: var(--color-accent);
+    transition: width 300ms ease;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.free_shipping_bar.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "threshold",
+      "label": "t:blocks.free_shipping_bar.settings.threshold.label",
+      "info": "t:blocks.free_shipping_bar.settings.threshold.info",
+      "min": 25,
+      "max": 500,
+      "step": 5,
+      "unit": "$",
+      "default": 50
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.free_shipping_bar.name" }
+  ]
+}
+{% endschema %}

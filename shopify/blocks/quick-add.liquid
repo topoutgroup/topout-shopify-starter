@@ -1,0 +1,61 @@
+{% doc %}
+  Static-only block. Renders a one-click "+ Add" button for the closest
+  product. When the product has multiple variants, the button instead
+  links to the product page so the customer can choose options.
+
+  Drop into product-card or featured-collection grids via static block
+  rendering: `{% content_for 'block', type: '_quick-add', id: '...' %}`
+
+  The button is a Vue island; the Liquid fallback renders before
+  hydration as a plain link to the product.
+
+  @example
+  {% content_for 'block', type: '_quick-add', id: 'qa-1' %}
+{% enddoc %}
+
+{%- liquid
+  assign p = closest.product
+  if p == nil or p == empty
+    assign p = product
+  endif
+-%}
+
+{%- if p -%}
+  {%- assign variant = p.selected_or_first_available_variant -%}
+  {%- assign multi = false -%}
+  {%- unless p.has_only_default_variant -%}
+    {%- assign multi = true -%}
+  {%- endunless -%}
+
+  {%- capture qa_props -%}
+    {"variantId": {{ variant.id | default: 0 }}, "hasMultipleVariants": {{ multi }}, "productUrl": {{ p.url | json }}}
+  {%- endcapture -%}
+
+  <vue-island
+    class="quick-add-host"
+    data-component="quick-add"
+    data-props='{{ qa_props | strip }}'
+    {{ block.shopify_attributes }}
+  >
+    {%- if multi -%}
+      <a href="{{ p.url }}" class="quick-add">Choose options</a>
+    {%- else -%}
+      <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="quick-add" {% unless variant.available %}disabled{% endunless %}>+ Add</button>
+      </form>
+    {%- endif -%}
+  </vue-island>
+{%- endif -%}
+
+{% stylesheet %}
+  .quick-add-host { display: inline-block; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.quick_add.name",
+  "settings": []
+}
+{% endschema %}

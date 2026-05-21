@@ -27,6 +27,7 @@ register('predictive-search', () => import('./components/PredictiveSearch.vue').
 register('product-form', () => import('./components/ProductForm.vue').then((m) => m.default))
 register('b2b-quick-order', () => import('./components/B2BQuickOrder.vue').then((m) => m.default))
 register('quantity-stepper', () => import('./components/QuantityStepper.vue').then((m) => m.default))
+register('quick-add', () => import('./components/QuickAdd.vue').then((m) => m.default))
 
 document.addEventListener('click', (e) => {
   const target = e.target as HTMLElement

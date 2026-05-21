@@ -1,0 +1,100 @@
+{% doc %}
+  Selling plan picker for the closest product. Renders nothing when the
+  product has no selling plan groups. Outputs a `selling_plan` input
+  that the surrounding {% form 'product' %} or Vue ProductForm picks up
+  when adding to cart.
+
+  Reads from product.selling_plan_groups — Shopify auto-populates this
+  on products with subscription, prepaid, or other selling plan apps
+  installed.
+
+  @example
+  {% content_for 'block', type: 'product-selling-plan', id: 'selling-plan' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_ref = closest.product
+-%}
+
+{%- if product_ref.selling_plan_groups.size > 0 -%}
+  <div class="selling-plan" data-component="selling-plan" {{ block.shopify_attributes }}>
+    <fieldset class="selling-plan__group">
+      <legend class="selling-plan__title">{{ block.settings.heading | default: 'products.purchase_options' | t | default: 'Purchase options' | escape }}</legend>
+
+      <label class="selling-plan__option">
+        <input type="radio" name="selling_plan" value="" checked>
+        <span class="selling-plan__pill">
+          <strong>{{ 'products.one_time' | t | default: 'One-time purchase' }}</strong>
+        </span>
+      </label>
+
+      {%- for group in product_ref.selling_plan_groups -%}
+        {%- for plan in group.selling_plans -%}
+          <label class="selling-plan__option">
+            <input type="radio" name="selling_plan" value="{{ plan.id }}">
+            <span class="selling-plan__pill">
+              <strong>{{ plan.name | escape }}</strong>
+              {%- if plan.price_adjustments.size > 0 -%}
+                {%- assign adj = plan.price_adjustments.first -%}
+                <small>
+                  {%- if adj.value_type == 'percentage' -%}
+                    {{ 'products.selling_plan.save_percent' | t: percent: adj.value | default: adj.value | append: '% off' }}
+                  {%- elsif adj.value_type == 'fixed_amount' -%}
+                    {{ 'products.selling_plan.save_amount' | t: amount: adj.value | money | default: adj.value | money | append: ' off' }}
+                  {%- elsif adj.value_type == 'price' -%}
+                    {{ adj.value | money }}
+                  {%- endif -%}
+                </small>
+              {%- endif -%}
+            </span>
+          </label>
+        {%- endfor -%}
+      {%- endfor -%}
+    </fieldset>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .selling-plan { display: grid; gap: 0.5rem; }
+  .selling-plan__group { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .selling-plan__title { font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; }
+  .selling-plan__option { position: relative; cursor: pointer; }
+  .selling-plan__option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .selling-plan__pill {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color 150ms ease;
+  }
+  .selling-plan__option:hover .selling-plan__pill { border-color: var(--color-accent); }
+  .selling-plan__option input:checked + .selling-plan__pill {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+  .selling-plan__pill small { color: var(--color-success); font-weight: 500; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_selling_plan.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Purchase options"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.product_selling_plan.name" }
+  ]
+}
+{% endschema %}

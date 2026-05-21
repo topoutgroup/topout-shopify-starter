@@ -28,8 +28,8 @@
       </a>
     </div>
 
-    {%- if menu and menu.links.size > 0 -%}
-      <nav class="header__nav" aria-label="{{ 'general.accessibility.open_menu' | t }}">
+    <nav class="header__nav" aria-label="{{ 'general.accessibility.open_menu' | t }}">
+      {%- if menu and menu.links.size > 0 -%}
         <ul class="header__menu" role="list">
           {%- for link in menu.links -%}
             <li class="header__menu-item{% if link.links != blank %} header__menu-item--has-children{% endif %}">
@@ -46,8 +46,12 @@
             </li>
           {%- endfor -%}
         </ul>
-      </nav>
-    {%- endif -%}
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="header__blocks">{% content_for 'blocks' %}</div>
+      {%- endif -%}
+    </nav>
 
     <div class="header__actions">
       {%- if settings.search_predictive_enabled or section.settings.show_search -%}
@@ -100,11 +104,12 @@
   .header__logo-link { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
   .header__logo-link img { width: var(--logo-width, 120px); height: auto; display: block; }
   .header__logo-text { font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; }
-  .header__nav { display: none; justify-content: center; }
+  .header__nav { display: none; align-items: center; gap: 1.5rem; }
   @media (min-width: 990px) {
     .header__nav { display: flex; }
     .header__icon--menu { display: none; }
   }
+  .header__blocks { display: flex; gap: 1.5rem; align-items: center; }
   .header__menu {
     display: flex;
     gap: 1.5rem;
@@ -233,6 +238,10 @@
       "label": "t:sections.header.settings.show_search.label",
       "default": true
     }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
   ]
 }
 {% endschema %}

@@ -1,0 +1,88 @@
+{% doc %}
+  Renders local pickup availability for the closest product's selected
+  variant. Uses Shopify's native variant.store_availabilities to list
+  in-stock locations, falling back to the `<shopify-pickup-availability>`
+  web component when the script is registered for live updates as the
+  variant changes.
+
+  @example
+  {% content_for 'block', type: 'pickup-availability', id: 'pickup' %}
+{% enddoc %}
+
+{%- liquid
+  assign variant = closest.product.selected_or_first_available_variant
+  assign locations = variant.store_availabilities
+-%}
+
+<div class="pickup-availability" data-component="pickup-availability" {{ block.shopify_attributes }}>
+  <shopify-pickup-availability data-variant-id="{{ variant.id }}">
+    {%- if locations.size > 0 -%}
+      {%- assign available = locations | where: 'available', true -%}
+
+      {%- if available.size > 0 -%}
+        <p class="pickup-availability__status pickup-availability__status--available">
+          <span aria-hidden="true">●</span>
+          {{ 'pickup.available_at' | t: location: available.first.location.name | default: 'Available at ' | append: available.first.location.name }}
+        </p>
+
+        {%- if block.settings.show_details -%}
+          <details class="pickup-availability__details">
+            <summary>{{ 'pickup.view_store_info' | t | default: 'View store information' }}</summary>
+            <ul role="list">
+              {%- for entry in available -%}
+                <li>
+                  <strong>{{ entry.location.name | escape }}</strong>
+                  {%- if entry.pick_up_time != blank -%}
+                    <span>{{ entry.pick_up_time | escape }}</span>
+                  {%- endif -%}
+                  {%- if entry.location.address %}
+                    <address>{{ entry.location.address | format_address }}</address>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </details>
+        {%- endif -%}
+      {%- else -%}
+        <p class="pickup-availability__status pickup-availability__status--unavailable">
+          <span aria-hidden="true">●</span>
+          {{ 'pickup.unavailable' | t | default: 'Pickup currently unavailable' }}
+        </p>
+      {%- endif -%}
+    {%- endif -%}
+  </shopify-pickup-availability>
+</div>
+
+{% stylesheet %}
+  .pickup-availability { display: grid; gap: 0.5rem; }
+  .pickup-availability__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  .pickup-availability__status--available { color: var(--color-success); }
+  .pickup-availability__status--unavailable { color: var(--color-muted-foreground); }
+  .pickup-availability__details summary { cursor: pointer; font-size: 0.875rem; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+  .pickup-availability__details ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+  .pickup-availability__details li { padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); display: grid; gap: 0.25rem; font-size: 0.875rem; }
+  .pickup-availability__details address { font-style: normal; color: var(--color-muted-foreground); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.pickup_availability.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_details",
+      "label": "t:blocks.pickup_availability.settings.show_details.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.pickup_availability.name" }
+  ]
+}
+{% endschema %}

@@ -100,7 +100,14 @@
       "out_of_stock": "Out of stock"
     },
     "description": "Description",
-    "share": "Share"
+    "share": "Share",
+    "purchase_options": "Purchase options",
+    "one_time": "One-time purchase",
+    "installments": "Pay in installments with Shop Pay",
+    "selling_plan": {
+      "save_percent": "Save {{ percent }}%",
+      "save_amount": "Save {{ amount }}"
+    }
   },
   "cart": {
     "title": "Your cart",
@@ -112,6 +119,12 @@
     "checkout": "Checkout",
     "update": "Update",
     "note": "Add a note to your order",
+    "discount": {
+      "label": "Discount code",
+      "placeholder": "Discount code",
+      "apply": "Apply",
+      "remove": "Remove discount"
+    },
     "items_with_count": {
       "one": "{{ count }} item",
       "other": "{{ count }} items"
@@ -242,6 +255,21 @@
     "message": "Message",
     "send": "Send",
     "success": "Thanks for your message. We'll be in touch soon."
+  },
+  "pickup": {
+    "available_at": "Available at {{ location }}",
+    "unavailable": "Pickup currently unavailable",
+    "view_store_info": "View store information"
+  },
+  "gift_cards": {
+    "title": "Gift card",
+    "heading": "You have a gift card!",
+    "expired": "Expired",
+    "initial_value": "Initial value: {{ amount }}",
+    "expires_on": "Expires {{ date }}",
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "print": "Print",
+    "shop_link": "Shop now"
   },
   "newsletter": {
     "title": "Subscribe",

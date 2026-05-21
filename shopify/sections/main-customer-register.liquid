@@ -1,0 +1,65 @@
+<section class="customer customer-register color-{{ section.settings.color_scheme }}">
+  <div class="customer__narrow">
+    <header class="customer__header">
+      <h1>{{ 'customer.register.title' | t }}</h1>
+    </header>
+
+    {%- form 'create_customer', novalidate: 'novalidate' -%}
+      {%- if form.errors -%}
+        <ul class="form-errors" role="alert">
+          {%- for field in form.errors -%}
+            <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <div class="form-row">
+        <label for="register-first-name">{{ 'customer.register.first_name' | t }}</label>
+        <input id="register-first-name" type="text" name="customer[first_name]" autocomplete="given-name" required>
+      </div>
+      <div class="form-row">
+        <label for="register-last-name">{{ 'customer.register.last_name' | t }}</label>
+        <input id="register-last-name" type="text" name="customer[last_name]" autocomplete="family-name" required>
+      </div>
+      <div class="form-row">
+        <label for="register-email">{{ 'customer.register.email' | t }}</label>
+        <input id="register-email" type="email" name="customer[email]" autocomplete="email" required>
+      </div>
+      <div class="form-row">
+        <label for="register-password">{{ 'customer.register.password' | t }}</label>
+        <input id="register-password" type="password" name="customer[password]" autocomplete="new-password" required>
+      </div>
+
+      <button type="submit" class="button button--primary">{{ 'customer.register.submit' | t }}</button>
+    {%- endform -%}
+
+    {%- capture login_link -%}
+      <a href="{{ routes.account_login_url }}">{{ 'customer.register.sign_in' | t }}</a>
+    {%- endcapture -%}
+    <p class="customer__alt">
+      {{ 'customer.register.have_account' | t: link: login_link }}
+    </p>
+  </div>
+</section>
+
+{% stylesheet %}
+  .customer { background: var(--background); color: var(--foreground); }
+  .customer__narrow { max-width: 440px; margin-inline: auto; padding: var(--section-spacing) var(--container-padding); display: grid; gap: 1.5rem; }
+  .customer__header h1 { font-family: var(--font-heading); font-size: clamp(1.75rem, 4vw, 2.25rem); margin: 0; }
+  .customer__alt { color: var(--muted-foreground); font-size: 0.9375rem; }
+  .customer__alt a { color: var(--accent); }
+  .form-row { display: grid; gap: 0.25rem; }
+  .form-row label { font-size: 0.875rem; font-weight: 500; }
+  .form-row input { padding: 0.625rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); color: inherit; font-size: 1rem; }
+  .form-errors { list-style: none; padding: 0.5rem 0.75rem; margin: 0; border: 1px solid var(--danger); border-radius: var(--radius-sm); color: var(--danger); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.main_customer_register.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" }
+  ]
+}
+{% endschema %}

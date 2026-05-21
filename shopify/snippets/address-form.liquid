@@ -1,0 +1,73 @@
+{% doc %}
+  Renders the customer-address form fields. Called from main-customer-addresses
+  within a {% form 'customer_address' %} wrapper.
+
+  @param {object} form - The Liquid form object (errors, values)
+  @param {string} prefix - Unique prefix for input ids (use 'new' for the
+    add-form, or address.id for edit forms)
+  @param {object} [address] - The address being edited (for prefilled values)
+
+  @example
+  {% render 'address-form', form: form, prefix: 'new' %}
+  {% render 'address-form', form: form, prefix: address.id, address: address %}
+{% enddoc %}
+
+{%- if form.errors -%}
+  <ul class="form-errors" role="alert">
+    {%- for field in form.errors -%}
+      <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}
+
+<div class="address-form">
+  <div class="form-row">
+    <label for="address-first-name-{{ prefix }}">{{ 'customer.addresses.first_name' | t }}</label>
+    <input id="address-first-name-{{ prefix }}" type="text" name="address[first_name]" autocomplete="given-name" value="{{ address.first_name | escape }}">
+  </div>
+  <div class="form-row">
+    <label for="address-last-name-{{ prefix }}">{{ 'customer.addresses.last_name' | t }}</label>
+    <input id="address-last-name-{{ prefix }}" type="text" name="address[last_name]" autocomplete="family-name" value="{{ address.last_name | escape }}">
+  </div>
+  <div class="form-row">
+    <label for="address-company-{{ prefix }}">{{ 'customer.addresses.company' | t }}</label>
+    <input id="address-company-{{ prefix }}" type="text" name="address[company]" autocomplete="organization" value="{{ address.company | escape }}">
+  </div>
+  <div class="form-row">
+    <label for="address-address1-{{ prefix }}">{{ 'customer.addresses.address1' | t }}</label>
+    <input id="address-address1-{{ prefix }}" type="text" name="address[address1]" autocomplete="address-line1" value="{{ address.address1 | escape }}">
+  </div>
+  <div class="form-row">
+    <label for="address-address2-{{ prefix }}">{{ 'customer.addresses.address2' | t }}</label>
+    <input id="address-address2-{{ prefix }}" type="text" name="address[address2]" autocomplete="address-line2" value="{{ address.address2 | escape }}">
+  </div>
+  <div class="form-row">
+    <label for="address-city-{{ prefix }}">{{ 'customer.addresses.city' | t }}</label>
+    <input id="address-city-{{ prefix }}" type="text" name="address[city]" autocomplete="address-level2" value="{{ address.city | escape }}">
+  </div>
+  <div class="form-row">
+    <label for="address-country-{{ prefix }}">{{ 'customer.addresses.country' | t }}</label>
+    <select id="address-country-{{ prefix }}" name="address[country]" data-default="{{ address.country }}" autocomplete="country-name">{{ all_country_option_tags }}</select>
+  </div>
+  <div class="form-row">
+    <label for="address-province-{{ prefix }}">{{ 'customer.addresses.province' | t }}</label>
+    <input id="address-province-{{ prefix }}" type="text" name="address[province]" autocomplete="address-level1" value="{{ address.province | escape }}">
+  </div>
+  <div class="form-row">
+    <label for="address-zip-{{ prefix }}">{{ 'customer.addresses.zip' | t }}</label>
+    <input id="address-zip-{{ prefix }}" type="text" name="address[zip]" autocomplete="postal-code" value="{{ address.zip | escape }}">
+  </div>
+  <div class="form-row">
+    <label for="address-phone-{{ prefix }}">{{ 'customer.addresses.phone' | t }}</label>
+    <input id="address-phone-{{ prefix }}" type="tel" name="address[phone]" autocomplete="tel" value="{{ address.phone | escape }}">
+  </div>
+</div>
+
+{% stylesheet %}
+  .address-form { display: grid; gap: 0.75rem; margin: 1rem 0; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .address-form { grid-template-columns: 1fr 1fr; } }
+  .address-form .form-row { display: grid; gap: 0.25rem; }
+  .address-form .form-row label { font-size: 0.875rem; font-weight: 500; }
+  .address-form .form-row input,
+  .address-form .form-row select { padding: 0.625rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-background); color: inherit; font-size: 1rem; font-family: inherit; }
+{% endstylesheet %}

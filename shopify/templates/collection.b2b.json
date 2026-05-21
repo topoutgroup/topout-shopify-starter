@@ -1,0 +1,31 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "show_title": true,
+        "show_description": true,
+        "show_image": false,
+        "show_filters": true,
+        "show_sort": true,
+        "products_per_page": 36,
+        "columns": 4,
+        "columns_mobile": "2"
+      }
+    },
+    "quick-order": {
+      "type": "rich-text",
+      "blocks": {
+        "quick-order": { "type": "b2b-quick-order" }
+      },
+      "block_order": ["quick-order"],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "max_width": 1200,
+        "alignment": "left"
+      }
+    }
+  },
+  "order": ["quick-order", "main"]
+}

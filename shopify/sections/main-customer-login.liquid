@@ -1,0 +1,92 @@
+<section class="customer customer-login color-{{ section.settings.color_scheme }}">
+  <div class="customer__narrow">
+    <header class="customer__header">
+      <h1>{{ 'customer.login_page.title' | t }}</h1>
+    </header>
+
+    <div class="customer__forms">
+      <div class="customer__form-pane" data-active>
+        {%- form 'customer_login', novalidate: 'novalidate' -%}
+          {%- if form.errors -%}
+            <ul class="form-errors" role="alert">
+              {%- for field in form.errors -%}
+                <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          <div class="form-row">
+            <label for="customer-login-email">{{ 'customer.login_page.email' | t }}</label>
+            <input id="customer-login-email" type="email" name="customer[email]" autocomplete="email" required>
+          </div>
+
+          {%- if form.password_needed -%}
+            <div class="form-row">
+              <label for="customer-login-password">{{ 'customer.login_page.password' | t }}</label>
+              <input id="customer-login-password" type="password" name="customer[password]" autocomplete="current-password" required>
+            </div>
+          {%- endif -%}
+
+          <button type="submit" class="button button--primary">{{ 'customer.login_page.sign_in' | t }}</button>
+
+          <a href="{{ routes.account_recover_url }}" class="customer__link">{{ 'customer.login_page.forgot_password' | t }}</a>
+        {%- endform -%}
+      </div>
+
+      {%- if section.settings.show_register_link -%}
+        {%- capture register_link -%}
+          <a href="{{ routes.account_register_url }}">{{ 'customer.login_page.create_one' | t }}</a>
+        {%- endcapture -%}
+        <p class="customer__alt">
+          {{ 'customer.login_page.no_account' | t: link: register_link }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.show_recover_form -%}
+        <details class="customer__recover">
+          <summary>{{ 'customer.recover_password.title' | t }}</summary>
+          {%- form 'recover_customer_password' -%}
+            <div class="form-row">
+              <label for="customer-recover-email">{{ 'customer.login_page.email' | t }}</label>
+              <input id="customer-recover-email" type="email" name="email" autocomplete="email" required>
+            </div>
+            <button type="submit" class="button button--secondary">{{ 'customer.recover_password.submit' | t }}</button>
+            {%- if form.posted_successfully? -%}
+              <p class="form-success">{{ 'customer.recover_password.success' | t }}</p>
+            {%- endif -%}
+          {%- endform -%}
+        </details>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .customer { background: var(--background); color: var(--foreground); }
+  .customer__narrow { max-width: 440px; margin-inline: auto; padding: var(--section-spacing) var(--container-padding); display: grid; gap: 1.5rem; }
+  .customer__header h1 { font-family: var(--font-heading); font-size: clamp(1.75rem, 4vw, 2.25rem); margin: 0; }
+  .customer__forms { display: grid; gap: 1.5rem; }
+  .customer__form-pane form { display: grid; gap: 0.75rem; }
+  .customer__link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: 0.875rem; }
+  .customer__alt { color: var(--muted-foreground); font-size: 0.9375rem; }
+  .customer__alt a { color: var(--accent); }
+  .customer__recover summary { cursor: pointer; padding: 0.5rem 0; font-weight: 500; }
+  .customer__recover form { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+  .form-row { display: grid; gap: 0.25rem; }
+  .form-row label { font-size: 0.875rem; font-weight: 500; }
+  .form-row input { padding: 0.625rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); color: inherit; font-size: 1rem; }
+  .form-errors { list-style: none; padding: 0.5rem 0.75rem; margin: 0; border: 1px solid var(--danger); border-radius: var(--radius-sm); color: var(--danger); }
+  .form-success { padding: 0.5rem 0.75rem; margin: 0; border: 1px solid var(--success); border-radius: var(--radius-sm); color: var(--success); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.main_customer_login.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "show_register_link", "label": "t:sections.main_customer_login.settings.show_register_link.label", "default": true },
+    { "type": "checkbox", "id": "show_recover_form", "label": "t:sections.main_customer_login.settings.show_recover_form.label", "default": true }
+  ]
+}
+{% endschema %}

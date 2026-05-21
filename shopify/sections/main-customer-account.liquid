@@ -1,0 +1,106 @@
+<section class="customer customer-account color-{{ section.settings.color_scheme }}" data-component="customer-account">
+  <div class="customer__inner">
+    <header class="customer__header">
+      <h1>{{ 'customer.account.title' | t }}</h1>
+      <p class="customer__hello">{{ customer.first_name | escape | default: customer.email | escape }}</p>
+      <a href="{{ routes.account_logout_url }}" class="customer__logout">{{ 'customer.account.log_out' | t }}</a>
+    </header>
+
+    {%- if settings.b2b_enabled and customer.b2b? -%}
+      <section class="customer__b2b">
+        <h2>{{ 'b2b.company' | t }}</h2>
+        {%- if customer.current_company -%}
+          <p><strong>{{ customer.current_company.name | escape }}</strong></p>
+        {%- endif -%}
+        {%- if customer.current_location -%}
+          <p>{{ customer.current_location.name | escape }}</p>
+          {%- if customer.current_location.shipping_address -%}
+            <address>{{ customer.current_location.shipping_address | format_address }}</address>
+          {%- endif -%}
+        {%- endif -%}
+        {%- if customer.company_available_locations.size > 1 and settings.b2b_show_company_switcher -%}
+          {% content_for 'block', type: '_b2b-location-switcher', id: 'b2b-switcher' %}
+        {%- endif -%}
+      </section>
+    {%- endif -%}
+
+    <section class="customer__section">
+      <header class="customer__section-header">
+        <h2>{{ 'customer.account.orders' | t }}</h2>
+      </header>
+
+      {%- paginate customer.orders by section.settings.orders_per_page -%}
+        {%- if customer.orders.size == 0 -%}
+          <p class="customer__empty">{{ 'customer.account.no_orders' | t }}</p>
+        {%- else -%}
+          <table class="customer__table">
+            <thead>
+              <tr>
+                <th>{{ 'customer.orders.order_number' | t }}</th>
+                <th>{{ 'customer.orders.date' | t }}</th>
+                <th>{{ 'customer.orders.payment_status' | t }}</th>
+                <th>{{ 'customer.orders.fulfillment_status' | t }}</th>
+                <th>{{ 'customer.orders.total' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for order in customer.orders -%}
+                <tr>
+                  <td><a href="{{ order.customer_url }}">{{ order.name }}</a></td>
+                  <td><time datetime="{{ order.created_at | date: '%Y-%m-%d' }}">{{ order.created_at | date: format: 'month_day_year' }}</time></td>
+                  <td>{{ order.financial_status_label }}</td>
+                  <td>{{ order.fulfillment_status_label }}</td>
+                  <td>{{ order.total_price | money }}</td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+          {%- if paginate.pages > 1 -%}
+            <nav class="customer__pagination" aria-label="{{ 'general.pagination.label' | t }}">{{ paginate | default_pagination }}</nav>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endpaginate -%}
+    </section>
+
+    <section class="customer__section">
+      <header class="customer__section-header">
+        <h2>{{ 'customer.addresses.title' | t }}</h2>
+        <a href="{{ routes.account_addresses_url }}">{{ 'customer.account.view_addresses' | t: count: customer.addresses.size }}</a>
+      </header>
+      {%- if customer.default_address -%}
+        <address class="customer__address">{{ customer.default_address | format_address }}</address>
+      {%- endif -%}
+    </section>
+  </div>
+</section>
+
+{% stylesheet %}
+  .customer { background: var(--background); color: var(--foreground); }
+  .customer__inner { max-width: 960px; margin-inline: auto; padding: var(--section-spacing) var(--container-padding); display: grid; gap: 2rem; }
+  .customer__header { display: grid; gap: 0.25rem; }
+  .customer__header h1 { font-family: var(--font-heading); font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0; }
+  .customer__hello { color: var(--muted-foreground); margin: 0; }
+  .customer__logout { justify-self: start; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: 0.9375rem; }
+  .customer__section { display: grid; gap: 1rem; }
+  .customer__section-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1rem; }
+  .customer__section-header h2 { font-family: var(--font-heading); font-size: 1.25rem; margin: 0; }
+  .customer__empty { color: var(--muted-foreground); }
+  .customer__table { width: 100%; border-collapse: collapse; }
+  .customer__table th, .customer__table td { padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9375rem; }
+  .customer__table th { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); }
+  .customer__pagination { margin-top: 1rem; display: flex; gap: 0.5rem; }
+  .customer__address { font-style: normal; color: var(--foreground); }
+  .customer__b2b { padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-md); display: grid; gap: 0.5rem; }
+  .customer__b2b h2 { font-family: var(--font-heading); font-size: 1rem; margin: 0; text-transform: uppercase; letter-spacing: 0.05em; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.main_customer_account.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "range", "id": "orders_per_page", "label": "t:sections.main_customer_account.settings.orders_per_page.label", "min": 5, "max": 50, "step": 5, "default": 20 }
+  ]
+}
+{% endschema %}

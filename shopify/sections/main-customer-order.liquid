@@ -1,0 +1,105 @@
+<section class="customer customer-order color-{{ section.settings.color_scheme }}">
+  <div class="customer__inner">
+    <header class="customer__header">
+      <a href="{{ routes.account_url }}" class="customer__back">&larr; {{ 'action.back' | t }}</a>
+      <h1>{{ 'customer.order.title' | t: name: order.name }}</h1>
+      <p class="customer__hello">
+        {{ 'customer.order.date_html' | t: date: order.created_at | date: format: 'month_day_year' }}
+        {%- if order.cancelled -%}
+          &middot; <span class="customer__cancelled">{{ 'customer.order.cancelled_html' | t: date: order.cancelled_at | date: format: 'month_day_year' }}</span>
+        {%- endif -%}
+      </p>
+    </header>
+
+    <div class="customer-order__grid">
+      <table class="customer__table customer-order__items">
+        <thead>
+          <tr>
+            <th>{{ 'products.title' | t }}</th>
+            <th>{{ 'products.quantity' | t }}</th>
+            <th class="customer-order__col-total">{{ 'customer.order.total' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for line in order.line_items -%}
+            <tr>
+              <td>
+                <div class="customer-order__product">
+                  {%- if line.image -%}
+                    {{ line.image | image_url: width: 200 | image_tag: loading: 'lazy', alt: line.product.title, sizes: '80px', class: 'customer-order__img' }}
+                  {%- endif -%}
+                  <div>
+                    <a href="{{ line.product.url }}" class="customer-order__name">{{ line.title | escape }}</a>
+                    {%- if line.fulfillment -%}
+                      <p class="customer-order__sub">{{ 'customer.order.fulfilled_at' | t: date: line.fulfillment.created_at | date: format: 'month_day_year' | default: line.fulfillment.created_at | date: '%b %d, %Y' }}</p>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </td>
+              <td>{{ line.quantity }}</td>
+              <td class="customer-order__col-total">{{ line.final_line_price | money }}</td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2">{{ 'customer.order.subtotal' | t }}</td><td class="customer-order__col-total">{{ order.subtotal_price | money }}</td></tr>
+          {%- for discount in order.cart_level_discount_applications -%}
+            <tr><td colspan="2">{{ 'customer.order.discount' | t }} ({{ discount.title }})</td><td class="customer-order__col-total">-{{ discount.total_allocated_amount | money }}</td></tr>
+          {%- endfor -%}
+          {%- for shipping in order.shipping_methods -%}
+            <tr><td colspan="2">{{ 'customer.order.shipping' | t }} ({{ shipping.title }})</td><td class="customer-order__col-total">{{ shipping.price | money }}</td></tr>
+          {%- endfor -%}
+          {%- for tax_line in order.tax_lines -%}
+            <tr><td colspan="2">{{ 'customer.order.tax' | t }} ({{ tax_line.title }} {{ tax_line.rate | times: 100 }}%)</td><td class="customer-order__col-total">{{ tax_line.price | money }}</td></tr>
+          {%- endfor -%}
+          <tr class="customer-order__total"><td colspan="2"><strong>{{ 'customer.order.total' | t }}</strong></td><td class="customer-order__col-total"><strong>{{ order.total_price | money }}</strong></td></tr>
+        </tfoot>
+      </table>
+
+      <aside class="customer-order__sidebar">
+        <section>
+          <h2>{{ 'customer.order.billing_address' | t }}</h2>
+          <p>{{ order.billing_address.first_name | escape }} {{ order.billing_address.last_name | escape }}</p>
+          <address>{{ order.billing_address | format_address }}</address>
+        </section>
+        <section>
+          <h2>{{ 'customer.order.shipping_address' | t }}</h2>
+          <p>{{ order.shipping_address.first_name | escape }} {{ order.shipping_address.last_name | escape }}</p>
+          <address>{{ order.shipping_address | format_address }}</address>
+        </section>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .customer { background: var(--background); color: var(--foreground); }
+  .customer__inner { max-width: 960px; margin-inline: auto; padding: var(--section-spacing) var(--container-padding); display: grid; gap: 2rem; }
+  .customer__back { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: 0.875rem; }
+  .customer__header h1 { font-family: var(--font-heading); font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0; }
+  .customer__hello { color: var(--muted-foreground); margin: 0; }
+  .customer__cancelled { color: var(--danger); }
+  .customer-order__grid { display: grid; gap: 2rem; grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .customer-order__grid { grid-template-columns: 1fr 280px; } }
+  .customer__table { width: 100%; border-collapse: collapse; }
+  .customer__table th, .customer__table td { padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9375rem; vertical-align: top; }
+  .customer-order__col-total { text-align: right; white-space: nowrap; }
+  .customer-order__product { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .customer-order__img { width: 60px; height: 60px; object-fit: cover; border-radius: var(--radius-sm); }
+  .customer-order__name { color: inherit; font-weight: 500; text-decoration: none; }
+  .customer-order__sub { color: var(--muted-foreground); font-size: 0.8125rem; margin: 0.25rem 0 0; }
+  .customer-order__total td { border-top: 2px solid var(--foreground); }
+  .customer-order__sidebar { display: grid; gap: 1.5rem; align-content: start; }
+  .customer-order__sidebar h2 { font-family: var(--font-heading); font-size: 1rem; margin: 0 0 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .customer-order__sidebar address { font-style: normal; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.main_customer_order.name",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" }
+  ]
+}
+{% endschema %}

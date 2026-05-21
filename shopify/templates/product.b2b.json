@@ -1,0 +1,36 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": { "type": "product-title" },
+        "vendor": { "type": "product-vendor" },
+        "price": { "type": "product-price" },
+        "net-terms": { "type": "b2b-net-terms" },
+        "variant-picker": { "type": "product-variant-picker" },
+        "buy-buttons": {
+          "type": "product-buy-buttons",
+          "settings": { "show_quantity": true, "show_dynamic_checkout": false }
+        },
+        "inventory": { "type": "product-inventory" },
+        "sku": { "type": "product-sku" },
+        "description": { "type": "product-description" }
+      },
+      "block_order": [
+        "title",
+        "vendor",
+        "price",
+        "net-terms",
+        "variant-picker",
+        "buy-buttons",
+        "inventory",
+        "sku",
+        "description"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": ["main"]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "main-customer-activate-account" }
+  },
+  "order": ["main"]
+}

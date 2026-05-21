@@ -1,0 +1,44 @@
+{% doc %}
+  Displays the customer's net-payment terms when set on their company
+  location. Hidden for non-B2B or when the setting is disabled.
+
+  @example
+  {% content_for 'block', type: 'b2b-net-terms', id: 'net-terms' %}
+{% enddoc %}
+
+{%- if settings.b2b_enabled and settings.b2b_show_net_terms and customer.b2b? -%}
+  {%- liquid
+    assign location = customer.current_location
+    assign terms = location.metafields.custom.net_terms.value
+    if terms == blank
+      assign terms = location.metafields.b2b.net_terms.value
+    endif
+  -%}
+  {%- if terms != blank -%}
+    <p class="b2b-net-terms" {{ block.shopify_attributes }}>
+      {{ 'b2b.net_terms' | t: days: terms }}
+    </p>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .b2b-net-terms {
+    display: inline-flex;
+    padding: 0.25rem 0.625rem;
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.b2b_net_terms.name",
+  "settings": [],
+  "presets": [
+    { "name": "t:blocks.b2b_net_terms.name" }
+  ]
+}
+{% endschema %}

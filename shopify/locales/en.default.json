@@ -129,6 +129,12 @@
       "no_account": "New customer? {{ link }}",
       "create_one": "Create an account"
     },
+    "activate_account": {
+      "title": "Activate account",
+      "subtext": "Create your password to activate your account.",
+      "submit": "Activate",
+      "decline": "Decline invitation"
+    },
     "register": {
       "title": "Create account",
       "first_name": "First name",
@@ -169,6 +175,7 @@
       "total": "Total"
     },
     "order": {
+      "fulfilled_at": "Fulfilled on {{ date }}",
       "title": "Order {{ name }}",
       "date_html": "Placed on {{ date }}",
       "cancelled_html": "Order cancelled on {{ date }}",
@@ -257,6 +264,7 @@
     "location": "Location",
     "switch_company": "Switch company",
     "quick_order": "Quick order",
+    "quick_order_help": "Enter SKUs and quantities to add directly to your cart.",
     "purchase_order": "PO number",
     "net_terms": "Net {{ days }} days",
     "tax_exempt": "Tax exempt"

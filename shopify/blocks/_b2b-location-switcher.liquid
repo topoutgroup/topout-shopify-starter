@@ -1,0 +1,40 @@
+{% doc %}
+  Static-only B2B company/location switcher. Renders nothing unless the
+  visitor is a B2B customer with more than one available location.
+
+  @example
+  {% content_for 'block', type: '_b2b-location-switcher', id: 'switcher' %}
+{% enddoc %}
+
+{%- if customer.b2b? and customer.company_available_locations.size > 1 -%}
+  <form method="post" action="/customer/locations" class="b2b-switcher" {{ block.shopify_attributes }}>
+    <label for="b2b-location-{{ block.id }}">{{ 'b2b.location' | t }}</label>
+    <select id="b2b-location-{{ block.id }}" name="company_location_id" onchange="this.form.submit()">
+      {%- for location in customer.company_available_locations -%}
+        <option value="{{ location.id }}" {% if location.id == customer.current_location.id %}selected{% endif %}>
+          {{ location.company.name | escape }} &mdash; {{ location.name | escape }}
+        </option>
+      {%- endfor -%}
+    </select>
+  </form>
+{%- endif -%}
+
+{% stylesheet %}
+  .b2b-switcher { display: grid; gap: 0.25rem; }
+  .b2b-switcher label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted-foreground); }
+  .b2b-switcher select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: inherit;
+    font-size: 0.9375rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.b2b_location_switcher.name",
+  "settings": []
+}
+{% endschema %}

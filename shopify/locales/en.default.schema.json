@@ -285,7 +285,25 @@
       }
     },
     "metaobject": { "name": "Metaobject" },
-    "apps": { "name": "Apps" }
+    "apps": { "name": "Apps" },
+    "main_customer_account": {
+      "name": "Account dashboard",
+      "settings": {
+        "orders_per_page": { "label": "Orders per page" }
+      }
+    },
+    "main_customer_login": {
+      "name": "Customer login",
+      "settings": {
+        "show_register_link": { "label": "Show register link" },
+        "show_recover_form": { "label": "Show password-recovery form" }
+      }
+    },
+    "main_customer_register": { "name": "Customer register" },
+    "main_customer_reset": { "name": "Customer reset password" },
+    "main_customer_activate": { "name": "Customer activate account" },
+    "main_customer_addresses": { "name": "Customer addresses" },
+    "main_customer_order": { "name": "Customer order" }
   },
   "blocks": {
     "text": { "name": "Text" },
@@ -388,6 +406,14 @@
         "show_vendor": { "label": "Show vendor" }
       }
     },
+    "b2b_location_switcher": { "name": "B2B location switcher" },
+    "b2b_quick_order": {
+      "name": "B2B quick order",
+      "settings": {
+        "row_count": { "label": "Default rows" }
+      }
+    },
+    "b2b_net_terms": { "name": "B2B net terms" },
     "collection_card": {
       "name": "Collection card",
       "settings": {

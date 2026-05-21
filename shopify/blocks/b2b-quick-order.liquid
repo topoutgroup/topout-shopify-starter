@@ -1,0 +1,75 @@
+{% doc %}
+  B2B quick-order form. Renders nothing unless settings.b2b_enabled is on,
+  settings.b2b_show_quick_order is on, and the visitor is a B2B customer.
+  Phase 5 will replace with a Vue island that supports CSV paste,
+  autocomplete by SKU, and net-terms display per line item.
+
+  @example
+  {% content_for 'block', type: 'b2b-quick-order', id: 'quick-order' %}
+{% enddoc %}
+
+{%- if settings.b2b_enabled and settings.b2b_show_quick_order and customer.b2b? -%}
+  <section class="b2b-quick-order" data-component="b2b-quick-order" {{ block.shopify_attributes }}>
+    <header class="b2b-quick-order__header">
+      <h2>{{ 'b2b.quick_order' | t }}</h2>
+      <p>{{ 'b2b.quick_order_help' | t | default: 'Enter SKUs and quantities to add directly to your cart.' }}</p>
+    </header>
+
+    <form action="{{ routes.cart_add_url }}" method="post" class="b2b-quick-order__form">
+      <input type="hidden" name="return_to" value="{{ routes.cart_url }}">
+
+      <div class="b2b-quick-order__table">
+        <div class="b2b-quick-order__row b2b-quick-order__row--head">
+          <span>{{ 'products.sku' | t }}</span>
+          <span>{{ 'products.quantity' | t }}</span>
+        </div>
+        {%- assign rows = block.settings.row_count | default: 5 -%}
+        {%- for i in (1..rows) -%}
+          <div class="b2b-quick-order__row">
+            <input type="text" name="items[][sku]" placeholder="SKU" autocomplete="off">
+            <input type="number" name="items[][quantity]" min="0" placeholder="0" inputmode="numeric">
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <button type="submit" class="button button--primary">{{ 'products.add_to_cart' | t }}</button>
+    </form>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .b2b-quick-order { display: grid; gap: 1rem; }
+  .b2b-quick-order__header h2 { font-family: var(--font-heading); font-size: 1.25rem; margin: 0 0 0.25rem; }
+  .b2b-quick-order__header p { margin: 0; color: var(--color-muted-foreground); font-size: 0.875rem; }
+  .b2b-quick-order__table { display: grid; gap: 0.5rem; }
+  .b2b-quick-order__row { display: grid; grid-template-columns: 1fr 120px; gap: 0.5rem; align-items: center; }
+  .b2b-quick-order__row--head { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted-foreground); }
+  .b2b-quick-order__row input {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: inherit;
+    font-family: inherit;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.b2b_quick_order.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "row_count",
+      "label": "t:blocks.b2b_quick_order.settings.row_count.label",
+      "min": 3,
+      "max": 20,
+      "step": 1,
+      "default": 5
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.b2b_quick_order.name" }
+  ]
+}
+{% endschema %}

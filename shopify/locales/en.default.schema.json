@@ -416,6 +416,47 @@
         "show_vendor": { "label": "Show vendor" }
       }
     },
+    "customer_account": {
+      "name": "Customer account",
+      "settings": {
+        "paragraph": {
+          "content": "Wraps a Shopify Customer Account web component (e.g. shopify-customer-orders). The script is auto-injected by Shopify when New Customer Accounts is enabled on the shop. The fallback content renders when the component is not registered."
+        },
+        "component_tag": {
+          "label": "Component tag",
+          "info": "Custom-element tag name. Verify against Shopify's current Customer Account web component reference."
+        },
+        "attributes": {
+          "label": "Extra attributes",
+          "info": "Optional attribute string appended to the tag, e.g. limit=\"10\""
+        },
+        "requires_login": { "label": "Only show when signed in" },
+        "fallback_html": "Fallback HTML"
+      }
+    },
+    "customer_greeting": {
+      "name": "Customer greeting",
+      "settings": {
+        "greeting": { "label": "Greeting phrase" },
+        "show_orders_link": { "label": "Show \"Orders\" link" },
+        "show_addresses_link": { "label": "Show \"Addresses\" link" },
+        "show_register_link": { "label": "Show register link when signed out" }
+      }
+    },
+    "customer_orders": {
+      "name": "Customer orders",
+      "settings": {
+        "limit": { "label": "Orders to show" },
+        "show_view_all": { "label": "Show \"view all\" link" }
+      }
+    },
+    "customer_addresses": {
+      "name": "Customer addresses",
+      "settings": {
+        "limit": { "label": "Addresses to show" },
+        "show_manage_link": { "label": "Show manage link" }
+      }
+    },
     "b2b_location_switcher": { "name": "B2B location switcher" },
     "b2b_quick_order": {
       "name": "B2B quick order",

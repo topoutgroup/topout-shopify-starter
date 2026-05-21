@@ -92,9 +92,34 @@ Add a "Custom Liquid" section anywhere via the theme editor and paste Liquid, HT
 
 ### 3. App extensions
 
-Every commerce-facing section accepts `@app` blocks (`main-product`, `main-collection`, `main-cart`, `main-search`, `main-index`, `main-page`, `rich-text`, `image-with-text`, `metaobject`). Apps with theme app extensions can drop blocks into these surfaces from the merchant's Shopify admin without code changes. The `apps` section also exists as a dedicated drop-anywhere passthrough.
+Every commerce-facing section accepts `@app` blocks (`main-product`, `main-collection`, `main-cart`, `main-search`, `main-index`, `main-page`, `main-blog`, `main-article`, `main-list-collections`, `rich-text`, `image-with-text`, `metaobject`, `featured-product`, `featured-collection`, `newsletter`, `video`). Apps with theme app extensions can drop blocks into these surfaces from the merchant's Shopify admin without code changes. The `apps` section also exists as a dedicated drop-anywhere passthrough.
 
 App embeds (floating widgets, scripts injected at `</body>`) work automatically with section groups via `{{ content_for_header }}` and Shopify's built-in app-block injection.
+
+### 4. Shopify Customer Account web components
+
+The theme supports both customer account modes:
+
+- **Classic customer accounts** — phase-4 sections at `templates/customers/*.json` (`main-customer-login`, `main-customer-account`, `main-customer-order`, `main-customer-addresses`) render the full classic experience.
+- **New Customer Accounts (NCA)** — Shopify hosts the account routes externally. `routes.account_url` resolves to the right place automatically; the header link works in either mode.
+
+Four theme blocks expose Shopify's Customer Account web components for inline embedding on any page (homepage, product page, custom landing) where the merchant wants account-aware content:
+
+- `customer-greeting` — pure-Liquid greeting + account menu (no web component dependency, works on both modes)
+- `customer-orders` — wraps `<shopify-customer-orders>` with a Classic-Liquid fallback list
+- `customer-addresses` — wraps `<shopify-customer-addresses>` with a Classic-Liquid fallback list
+- `customer-account` — generic wrapper. Set the `component_tag` to any current Customer Account web component (`shopify-customer-orders`, `shopify-customer-addresses`, future additions); fallback HTML renders when the component is not registered
+
+Shopify auto-injects the matching web component scripts via `{{ content_for_header }}` when the feature is enabled on the shop, so no theme-side script wiring is required.
+
+### 5. Shopify AI block builder (Sidekick / Magic)
+
+The theme follows the conventions Shopify's AI block builder expects when generating new blocks for merchants:
+
+- Theme blocks live in `shopify/blocks/` with `{% schema %}`, scoped `{% stylesheet %}`, and LiquidDoc headers — the AI builds new blocks following these same patterns
+- A consistent CSS variable design system is exposed (`--color-*`, `--font-*`, `--radius-*`, `--page-width`, `--section-spacing`) so AI-generated styles inherit branding without hardcoded values
+- Every major section accepts `@theme` blocks, giving the AI insertion points across `main-product`, `main-collection`, `main-cart`, `main-search`, `main-index`, `main-page`, `main-blog`, `main-article`, `main-list-collections`, `rich-text`, `image-with-text`, `metaobject`, `featured-product`, `featured-collection`, `newsletter`, and `video`
+- Sections with deliberately fixed block structures (`slideshow` → slides, `multicolumn` → columns, `collapsible-content` → rows, `announcement-bar` → messages, `header`/`footer` → menu/text/newsletter/social) keep their typed blocks so generated content does not break the layout
 
 ## Architecture phases
 

@@ -40,6 +40,10 @@
             {%- endif %}
           </button>
         {%- endform -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="featured-product__blocks">{% content_for 'blocks' %}</div>
+        {%- endif -%}
       </div>
     {%- endif -%}
   </div>
@@ -88,6 +92,10 @@
     { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
     { "type": "product", "id": "product", "label": "t:labels.product" },
     { "type": "checkbox", "id": "show_description", "label": "t:sections.featured_product.settings.show_description.label", "default": true }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
   ],
   "presets": [
     { "name": "t:sections.featured_product.name" }

@@ -52,6 +52,10 @@
         {%- endif -%}
       {%- endif -%}
     {%- endpaginate -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="main-blog__apps">{% content_for 'blocks' %}</div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -120,6 +124,10 @@
       "step": 1,
       "default": 3
     }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
   ]
 }
 {% endschema %}

@@ -1,0 +1,112 @@
+{% doc %}
+  Renders a customer-aware greeting. Shows the customer's name + an
+  account menu when logged in; falls back to login / register links
+  when logged out. Pure Liquid — works with both Classic and New
+  Customer Accounts because it links to `routes.account_url` which
+  Shopify resolves to the active account experience automatically.
+
+  @example
+  {% content_for 'block', type: 'customer-greeting', id: 'greeting' %}
+{% enddoc %}
+
+<div class="customer-greeting" style="--align: {{ block.settings.alignment }};" {{ block.shopify_attributes }}>
+  {%- if customer -%}
+    <p class="customer-greeting__hello">
+      {{ block.settings.greeting | default: 'Hi' | escape }},
+      <strong>{{ customer.first_name | default: customer.email | escape }}</strong>
+    </p>
+    <ul class="customer-greeting__menu" role="list">
+      <li><a href="{{ routes.account_url }}">{{ 'customer.account.title' | t }}</a></li>
+      {%- if block.settings.show_orders_link -%}
+        <li><a href="{{ routes.account_url }}#orders">{{ 'customer.account.orders' | t }}</a></li>
+      {%- endif -%}
+      {%- if block.settings.show_addresses_link -%}
+        <li><a href="{{ routes.account_addresses_url }}">{{ 'customer.addresses.title' | t }}</a></li>
+      {%- endif -%}
+      <li><a href="{{ routes.account_logout_url }}">{{ 'customer.account.log_out' | t }}</a></li>
+    </ul>
+  {%- else -%}
+    <ul class="customer-greeting__menu customer-greeting__menu--guest" role="list">
+      <li><a href="{{ routes.account_login_url }}" class="button button--primary">{{ 'customer.login_page.sign_in' | t }}</a></li>
+      {%- if block.settings.show_register_link -%}
+        <li><a href="{{ routes.account_register_url }}">{{ 'customer.register.title' | t }}</a></li>
+      {%- endif -%}
+    </ul>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .customer-greeting {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: var(--align, start);
+    text-align: var(--align, start);
+  }
+  .customer-greeting__hello { margin: 0; font-size: 1rem; }
+  .customer-greeting__hello strong { font-weight: 600; }
+  .customer-greeting__menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .customer-greeting__menu a {
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+  .customer-greeting__menu a:not(.button):hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .customer-greeting__menu--guest { align-items: center; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.customer_greeting.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "greeting",
+      "label": "t:blocks.customer_greeting.settings.greeting.label",
+      "default": "Hi"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.alignment",
+      "options": [
+        { "value": "start", "label": "t:options.alignment.start" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "end", "label": "t:options.alignment.end" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_orders_link",
+      "label": "t:blocks.customer_greeting.settings.show_orders_link.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_addresses_link",
+      "label": "t:blocks.customer_greeting.settings.show_addresses_link.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_register_link",
+      "label": "t:blocks.customer_greeting.settings.show_register_link.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.customer_greeting.name" }
+  ]
+}
+{% endschema %}

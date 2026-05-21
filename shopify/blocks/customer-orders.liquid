@@ -1,0 +1,108 @@
+{% doc %}
+  Renders a customer's recent orders. When Shopify's Customer Account
+  web component is registered (New Customer Accounts enabled), the
+  `<shopify-customer-orders>` element takes over and fetches via the
+  Customer Account API. Otherwise, the Classic Customer Accounts
+  fallback renders the `customer.orders` collection directly from Liquid.
+
+  Both paths require the visitor to be signed in; logged-out visitors
+  see a login CTA.
+
+  @example
+  {% content_for 'block', type: 'customer-orders', id: 'recent-orders' %}
+{% enddoc %}
+
+<div class="customer-orders" {{ block.shopify_attributes }}>
+  {%- if customer == nil -%}
+    <div class="customer-orders__login">
+      <p>{{ 'customer.orders.login_prompt' | t }}</p>
+      <a href="{{ routes.account_login_url }}" class="button button--primary">{{ 'customer.login_page.sign_in' | t }}</a>
+    </div>
+  {%- else -%}
+    <shopify-customer-orders limit="{{ block.settings.limit | default: 5 }}">
+      {%- comment -%} Classic fallback rendered when the web component isn't registered. {%- endcomment -%}
+      {%- if customer.orders.size > 0 -%}
+        <ul class="customer-orders__list" role="list">
+          {%- for order in customer.orders limit: block.settings.limit -%}
+            <li class="customer-orders__item">
+              <a href="{{ order.customer_url }}" class="customer-orders__link">
+                <div class="customer-orders__top">
+                  <strong>{{ order.name }}</strong>
+                  <time datetime="{{ order.created_at | date: '%Y-%m-%d' }}">{{ order.created_at | date: format: 'month_day_year' }}</time>
+                </div>
+                <div class="customer-orders__bottom">
+                  <span>{{ order.financial_status_label }} &middot; {{ order.fulfillment_status_label }}</span>
+                  <strong>{{ order.total_price | money }}</strong>
+                </div>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if block.settings.show_view_all -%}
+          <a href="{{ routes.account_url }}" class="customer-orders__view-all">{{ 'action.view_all' | t }}</a>
+        {%- endif -%}
+      {%- else -%}
+        <p class="customer-orders__empty">{{ 'customer.account.no_orders' | t }}</p>
+      {%- endif -%}
+    </shopify-customer-orders>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .customer-orders { display: grid; gap: 1rem; }
+  .customer-orders__login { display: grid; gap: 0.75rem; place-items: start; }
+  .customer-orders__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .customer-orders__link {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-decoration: none;
+  }
+  .customer-orders__link:hover { border-color: var(--color-accent); }
+  .customer-orders__top, .customer-orders__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .customer-orders__top time { color: var(--color-muted-foreground); font-size: 0.875rem; }
+  .customer-orders__bottom { color: var(--color-muted-foreground); font-size: 0.875rem; }
+  .customer-orders__bottom strong { color: var(--color-foreground); }
+  .customer-orders__empty { color: var(--color-muted-foreground); margin: 0; }
+  .customer-orders__view-all {
+    justify-self: end;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 0.875rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.customer_orders.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "t:blocks.customer_orders.settings.limit.label",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:blocks.customer_orders.settings.show_view_all.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.customer_orders.name" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,80 @@
+{% doc %}
+  Generic wrapper for any Shopify Customer Account web component. Lets
+  merchants drop a `<shopify-*>` element into any section without writing
+  Liquid. The component name is configurable so this block keeps working
+  as Shopify ships new components.
+
+  The matching script is auto-injected by Shopify into {{ content_for_header }}
+  when the feature is enabled on the shop. If the script is unavailable,
+  the slot content renders as fallback.
+
+  @example
+  {% content_for 'block', type: 'customer-account', id: 'orders-widget' %}
+{% enddoc %}
+
+{%- liquid
+  assign tag = block.settings.component_tag | default: 'shopify-customer-orders' | strip
+  assign attrs = block.settings.attributes | default: '' | strip
+-%}
+
+<div class="customer-account-component" {{ block.shopify_attributes }}>
+  {%- if customer == nil and block.settings.requires_login -%}
+    <p class="customer-account-component__login">
+      <a href="{{ routes.account_login_url }}">{{ 'customer.login_page.sign_in' | t }}</a>
+    </p>
+  {%- else -%}
+    <{{ tag }} {{ attrs }}>
+      {%- if block.settings.fallback_html != blank -%}
+        {{ block.settings.fallback_html }}
+      {%- endif -%}
+    </{{ tag }}>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .customer-account-component { display: block; width: 100%; }
+  .customer-account-component__login a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.customer_account.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.customer_account.settings.paragraph.content"
+    },
+    {
+      "type": "text",
+      "id": "component_tag",
+      "label": "t:blocks.customer_account.settings.component_tag.label",
+      "info": "t:blocks.customer_account.settings.component_tag.info",
+      "default": "shopify-customer-orders"
+    },
+    {
+      "type": "textarea",
+      "id": "attributes",
+      "label": "t:blocks.customer_account.settings.attributes.label",
+      "info": "t:blocks.customer_account.settings.attributes.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "requires_login",
+      "label": "t:blocks.customer_account.settings.requires_login.label",
+      "default": true
+    },
+    {
+      "type": "html",
+      "id": "fallback_html",
+      "label": "t:blocks.customer_account.settings.fallback_html"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.customer_account.name" }
+  ]
+}
+{% endschema %}

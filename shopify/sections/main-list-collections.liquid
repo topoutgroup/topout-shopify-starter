@@ -43,6 +43,10 @@
         </nav>
       {%- endif -%}
     {%- endpaginate -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="main-list-collections__apps">{% content_for 'blocks' %}</div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -104,6 +108,10 @@
       ],
       "default": "title"
     }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
   ]
 }
 {% endschema %}

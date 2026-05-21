@@ -166,6 +166,7 @@
       "no_orders": "You haven't placed any orders yet"
     },
     "orders": {
+      "login_prompt": "Sign in to view your orders.",
       "title": "Order history",
       "order_number": "Order",
       "order_number_link": "Order #{{ number }}",
@@ -189,6 +190,8 @@
       "discount": "Discount"
     },
     "addresses": {
+      "login_prompt": "Sign in to manage your addresses.",
+      "no_addresses": "No saved addresses yet.",
       "title": "Addresses",
       "default": "Default",
       "add_new": "Add a new address",

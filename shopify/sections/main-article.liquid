@@ -36,6 +36,10 @@
 
     <div class="main-article__content rte">{{ article.content }}</div>
 
+    {%- if section.blocks.size > 0 -%}
+      <div class="main-article__apps">{% content_for 'blocks' %}</div>
+    {%- endif -%}
+
     {%- if blog.comments_enabled? -%}
       <section class="main-article__comments">
         <h2>{{ 'article.comments_with_count' | t: count: article.comments_count }}</h2>
@@ -141,6 +145,10 @@
     { "type": "checkbox", "id": "show_author", "label": "t:sections.main_article.settings.show_author.label", "default": false },
     { "type": "checkbox", "id": "show_tags", "label": "t:sections.main_article.settings.show_tags.label", "default": true },
     { "type": "checkbox", "id": "show_image", "label": "t:sections.main_article.settings.show_image.label", "default": true }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
   ]
 }
 {% endschema %}

@@ -25,6 +25,10 @@
         <p class="newsletter__success" role="status">{{ 'newsletter.success' | t }}</p>
       {%- endif -%}
     {%- endform -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="newsletter__blocks">{% content_for 'blocks' %}</div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -67,6 +71,10 @@
     { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-2" },
     { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Subscribe to our newsletter" },
     { "type": "text", "id": "subheading", "label": "t:labels.subheading", "default": "Stay up to date with new arrivals and offers." }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
   ],
   "presets": [
     { "name": "t:sections.newsletter.name" }

@@ -1,0 +1,107 @@
+{% doc %}
+  Renders a customer's saved addresses. When Shopify's Customer Account
+  web component is registered (New Customer Accounts), the
+  `<shopify-customer-addresses>` element takes over with full editing
+  via the Customer Account API. Otherwise, Classic Customer Accounts
+  show the address list with a link to the dedicated addresses page.
+
+  @example
+  {% content_for 'block', type: 'customer-addresses', id: 'addresses' %}
+{% enddoc %}
+
+<div class="customer-addresses" {{ block.shopify_attributes }}>
+  {%- if customer == nil -%}
+    <div class="customer-addresses__login">
+      <p>{{ 'customer.addresses.login_prompt' | t }}</p>
+      <a href="{{ routes.account_login_url }}" class="button button--primary">{{ 'customer.login_page.sign_in' | t }}</a>
+    </div>
+  {%- else -%}
+    <shopify-customer-addresses>
+      {%- if customer.addresses.size > 0 -%}
+        <ul class="customer-addresses__list" role="list">
+          {%- for address in customer.addresses limit: block.settings.limit -%}
+            <li class="customer-addresses__item">
+              {%- if address == customer.default_address -%}
+                <span class="customer-addresses__badge">{{ 'customer.addresses.default' | t }}</span>
+              {%- endif -%}
+              <p class="customer-addresses__name"><strong>{{ address.first_name | escape }} {{ address.last_name | escape }}</strong></p>
+              <address>{{ address | format_address }}</address>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if block.settings.show_manage_link -%}
+          <a href="{{ routes.account_addresses_url }}" class="customer-addresses__manage">{{ 'customer.addresses.edit_address' | t }}</a>
+        {%- endif -%}
+      {%- else -%}
+        <p class="customer-addresses__empty">{{ 'customer.addresses.no_addresses' | t }}</p>
+        <a href="{{ routes.account_addresses_url }}" class="button button--secondary">{{ 'customer.addresses.add_new' | t }}</a>
+      {%- endif -%}
+    </shopify-customer-addresses>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .customer-addresses { display: grid; gap: 1rem; }
+  .customer-addresses__login { display: grid; gap: 0.75rem; place-items: start; }
+  .customer-addresses__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) { .customer-addresses__list { grid-template-columns: repeat(2, 1fr); } }
+  .customer-addresses__item {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.875rem 1rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .customer-addresses__badge {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+    border-radius: var(--radius-sm);
+    justify-self: start;
+  }
+  .customer-addresses__name { margin: 0; }
+  .customer-addresses__item address { font-style: normal; color: var(--color-muted-foreground); }
+  .customer-addresses__empty { color: var(--color-muted-foreground); margin: 0; }
+  .customer-addresses__manage {
+    justify-self: end;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 0.875rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.customer_addresses.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "t:blocks.customer_addresses.settings.limit.label",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_manage_link",
+      "label": "t:blocks.customer_addresses.settings.show_manage_link.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.customer_addresses.name" }
+  ]
+}
+{% endschema %}

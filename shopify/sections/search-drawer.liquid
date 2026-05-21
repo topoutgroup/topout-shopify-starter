@@ -1,9 +1,12 @@
-<search-drawer
+{%- capture predictive_props -%}
+  {"limit": {{ settings.search_predictive_limit | default: 6 }}, "showCollections": {{ settings.search_show_collections | default: true }}, "showPages": {{ settings.search_show_pages | default: true }}}
+{%- endcapture -%}
+<vue-island
   id="search-drawer"
   class="drawer drawer--top color-{{ section.settings.color_scheme }}"
-  data-component="search-drawer"
-  data-predictive-enabled="{{ settings.search_predictive_enabled }}"
-  data-predictive-limit="{{ settings.search_predictive_limit }}"
+  data-component="predictive-search"
+  data-props='{{ predictive_props | strip }}'
+  data-eager="true"
   hidden
 >
   <div class="drawer__overlay" data-action="close-drawer" tabindex="-1"></div>
@@ -29,7 +32,7 @@
 
     <div class="search-drawer__results" data-predictive-results aria-live="polite"></div>
   </aside>
-</search-drawer>
+</vue-island>
 
 {% stylesheet %}
   .drawer--top .search-drawer__panel {

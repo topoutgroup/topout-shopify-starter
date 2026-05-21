@@ -1,8 +1,8 @@
-<cart-drawer
+<vue-island
   id="cart-drawer"
   class="drawer drawer--right color-{{ section.settings.color_scheme }}"
   data-component="cart-drawer"
-  data-cart='{{ cart | json | escape }}'
+  data-eager="true"
   hidden
 >
   <div class="drawer__overlay" data-action="close-drawer" tabindex="-1"></div>
@@ -72,7 +72,7 @@
       </footer>
     {%- endif -%}
   </aside>
-</cart-drawer>
+</vue-island>
 
 {% stylesheet %}
   .drawer { position: fixed; inset: 0; z-index: 90; }

@@ -9,10 +9,16 @@
 {% enddoc %}
 
 {%- if settings.b2b_enabled and settings.b2b_show_quick_order and customer.b2b? -%}
-  <section class="b2b-quick-order" data-component="b2b-quick-order" {{ block.shopify_attributes }}>
+  {%- capture quick_order_props -%}{"rowCount": {{ block.settings.row_count | default: 5 }}}{%- endcapture -%}
+  <vue-island
+    class="b2b-quick-order"
+    data-component="b2b-quick-order"
+    data-props='{{ quick_order_props | strip }}'
+    {{ block.shopify_attributes }}
+  >
     <header class="b2b-quick-order__header">
       <h2>{{ 'b2b.quick_order' | t }}</h2>
-      <p>{{ 'b2b.quick_order_help' | t | default: 'Enter SKUs and quantities to add directly to your cart.' }}</p>
+      <p>{{ 'b2b.quick_order_help' | t }}</p>
     </header>
 
     <form action="{{ routes.cart_add_url }}" method="post" class="b2b-quick-order__form">
@@ -34,7 +40,7 @@
 
       <button type="submit" class="button button--primary">{{ 'products.add_to_cart' | t }}</button>
     </form>
-  </section>
+  </vue-island>
 {%- endif -%}
 
 {% stylesheet %}

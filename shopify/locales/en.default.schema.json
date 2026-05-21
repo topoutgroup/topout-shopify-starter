@@ -19,6 +19,7 @@
       "name": "Colors",
       "settings": {
         "background": { "label": "Background" },
+        "background_gradient": { "label": "Background gradient" },
         "text": { "label": "Text" },
         "muted": { "label": "Muted background" },
         "muted_text": { "label": "Muted text" },

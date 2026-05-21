@@ -53,6 +53,12 @@
             "default": "#ffffff"
           },
           {
+            "type": "color_background",
+            "id": "background_gradient",
+            "label": "t:settings_schema.colors.settings.background_gradient.label",
+            "default": "#ffffff"
+          },
+          {
             "type": "color",
             "id": "text",
             "label": "t:settings_schema.colors.settings.text.label",
@@ -91,7 +97,8 @@
         ],
         "role": {
           "background": {
-            "solid": "background"
+            "solid": "background",
+            "gradient": "background_gradient"
           },
           "text": "text",
           "icons": "text",

@@ -1,3 +1,14 @@
+{% doc %}
+  Renders the merchant's main-menu linklist as a simple two-level nav.
+
+  @param {string} [class] - Class names applied to the wrapper element
+  @param {string} [style] - Inline style applied to the wrapper element
+
+  @example
+  {% render 'layout-menu' %}
+  {% render 'layout-menu', class: 'nav nav--header' %}
+{% enddoc %}
+
 <div class="{{ class | default: '' }}" style="{{ style | default: '' }}">
   {% for link in linklists.main-menu.links %}
     <div>

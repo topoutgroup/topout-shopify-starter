@@ -1,0 +1,10 @@
+root: shopify
+
+MatchingTranslations:
+  enabled: false
+
+RemoteAsset:
+  enabled: false
+
+OrphanedSnippet:
+  enabled: false

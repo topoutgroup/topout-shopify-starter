@@ -17,11 +17,11 @@
     "lint": "run-s -c lint:*",
     "lint:js": "eslint \"src/**/*.{js,ts,vue}\"",
     "lint:css": "stylelint \"src/**/*.{vue,css}\"",
-    "lint:shopify": "cd shopify && shopify theme check",
+    "lint:shopify": "shopify theme check",
     "fix": "run-s -c fix:*",
     "fix:js": "eslint \"src/**/*.{js,ts,vue}\" --fix",
     "fix:css": "stylelint \"src/**/*.{vue,css}\" --fix",
-    "fix:shopify": "cd shopify && shopify theme check -a",
+    "fix:shopify": "shopify theme check -a",
     "types": "vue-tsc --noEmit"
   },
   "dependencies": {

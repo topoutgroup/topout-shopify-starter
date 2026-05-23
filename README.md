@@ -31,6 +31,80 @@ npm run lint         # eslint + stylelint + theme check
 npm run types        # vue-tsc strict type check
 ```
 
+## GitHub Actions pipeline
+
+This repo ships with a production-ready Shopify theme pipeline. It keeps the repo as the source of truth, builds Vite assets from `src/`, deploys the generated `shopify/` theme directory with Shopify CLI, and uses Release Please to manage the theme version.
+
+### What the pipeline does
+
+| Workflow | Trigger | Purpose |
+| - | - | - |
+| `CI` | Pull requests and pushes to `main` | Installs dependencies, runs lint/typecheck/build, runs Shopify Theme Check, and uploads the built `shopify/` directory as an artifact |
+| `PR Theme Preview` | PR opened/updated/closed | Creates or updates an unpublished Shopify preview theme, comments the preview URL on the PR, runs Playwright smoke screenshots and Lighthouse CI, and deletes the preview theme when the PR closes |
+| `Deploy Staging Theme` | Push to `main` or manual run | Builds and pushes to the configured staging theme ID |
+| `Release Please` | Push to `main` | Opens/updates the release PR, bumps `package.json` and `shopify/config/settings_schema.json` `theme_version`, updates `CHANGELOG.md`, and creates GitHub releases |
+| `Deploy Production Theme` | Published GitHub release or manual run | Builds from the release tag/ref, packages a Shopify ZIP, attaches the ZIP to the GitHub release, and pushes to the configured production theme |
+| `Theme Drift Check` | Weekly or manual run | Pulls the live Shopify theme and opens/updates a `theme-drift` issue if files differ from the repo build |
+
+### Setup checklist
+
+1. Create a Shopify CLI token for the client store.
+   Use the Shopify Theme Access app or a custom app token with theme read/write access. Store it in GitHub as `SHOPIFY_CLI_THEME_TOKEN`.
+
+2. Create target themes in Shopify.
+   Keep one unpublished theme for staging and decide which theme ID production deploys should update. For safer launches, make production an unpublished release theme and publish manually from Shopify admin.
+
+3. Add GitHub repository secrets.
+
+```text
+SHOPIFY_CLI_THEME_TOKEN      # Theme Access password or Admin API token
+SHOPIFY_STORE                # example: client-store.myshopify.com
+SHOPIFY_STAGING_THEME_ID     # unpublished staging theme ID
+SHOPIFY_PRODUCTION_THEME_ID  # production/live or release theme ID
+```
+
+4. Add optional GitHub repository secrets.
+
+```text
+SHOPIFY_LIVE_THEME_ID        # used for drift checks; defaults to SHOPIFY_PRODUCTION_THEME_ID
+RELEASE_PLEASE_TOKEN         # PAT recommended so Release Please releases can trigger deploy workflows
+```
+
+5. Create GitHub environments.
+   Add `staging` and `production` environments under repository settings. Put required reviewers on `production` if live deploys should require approval.
+
+6. Protect `main`.
+   Require the `CI` workflow before merging. For client projects, also require PR review before merge.
+
+7. Use Conventional Commits.
+   Release Please determines version bumps from commit messages:
+
+```text
+fix: correct cart drawer close state      # patch
+feat: add B2B quick order block           # minor
+feat!: replace product form API           # major
+```
+
+### Optional variables
+
+Set these as GitHub repository variables when a client store needs custom checks:
+
+```text
+SHOPIFY_SMOKE_PATHS          # Playwright paths, default: /,/collections/all,/cart,/search?q=test
+SHOPIFY_LIGHTHOUSE_PATHS     # Lighthouse paths, default: /,/collections/all,/cart
+SHOPIFY_VISUAL_REGRESSION    # set true after Playwright screenshot baselines are committed
+SHOPIFY_RUN_LIGHTHOUSE       # set false to disable Lighthouse on PR previews
+```
+
+### Operating notes
+
+- PR preview themes count against the store's theme limit. The cleanup job deletes the preview theme when a PR closes, but stale themes may need manual cleanup if a workflow is canceled or credentials change.
+- Playwright smoke tests preserve Shopify preview query parameters, so `/cart` and collection/product paths are tested against the unpublished preview theme instead of the live theme.
+- Lighthouse is configured as a smoke signal. It warns on performance, best practices, and SEO score drops, and errors on accessibility below the configured threshold.
+- Drift checks are visibility-only. They open or update an issue but do not automatically commit or overwrite Shopify admin/theme-editor changes.
+- The production workflow uploads a ZIP artifact and attaches it to GitHub releases. Shopify names the ZIP from `theme_name` and `theme_version` in `shopify/config/settings_schema.json`.
+- If `RELEASE_PLEASE_TOKEN` is omitted, Release Please uses `GITHUB_TOKEN`. GitHub suppresses workflow triggers caused by `GITHUB_TOKEN`, so production deploys from release creation may need to be run manually.
+
 ## Architecture
 
 See `AGENTS.md` (also linked as `CLAUDE.md` and `copilot-instructions.md`) for the full Shopify Liquid + theme-blocks coding standards this project follows.

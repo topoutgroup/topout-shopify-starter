@@ -52,7 +52,10 @@ function set(next: number) {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
 }
-.qty--md { grid-template-columns: 40px 1fr 40px; }
+.qty--md {
+  grid-template-columns: 40px 1fr 40px;
+  min-height: 44px;
+}
 .qty button {
   background: transparent;
   border: 0;
@@ -73,6 +76,5 @@ function set(next: number) {
 .qty input::-webkit-outer-spin-button,
 .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .qty--md input { font-size: 1rem; width: 56px; }
-.qty--md { min-height: 44px; }
 .qty--sm { min-height: 32px; }
 </style>

@@ -1,0 +1,77 @@
+name: Deploy Staging Theme
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shopify-staging
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+      SHOPIFY_STORE: ${{ secrets.SHOPIFY_STORE }}
+      SHOPIFY_STAGING_THEME_ID: ${{ secrets.SHOPIFY_STAGING_THEME_ID }}
+      SHOPIFY_CLI_NO_ANALYTICS: 1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check deployment secrets
+        id: secrets
+        run: |
+          if [ -z "$SHOPIFY_CLI_THEME_TOKEN" ] || [ -z "$SHOPIFY_STORE" ] || [ -z "$SHOPIFY_STAGING_THEME_ID" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping staging deploy because SHOPIFY_CLI_THEME_TOKEN, SHOPIFY_STORE, or SHOPIFY_STAGING_THEME_ID is missing." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+        if: steps.secrets.outputs.skip != 'true'
+
+      - run: npm install -g @shopify/cli@latest
+        if: steps.secrets.outputs.skip != 'true'
+
+      - run: npm run build
+        if: steps.secrets.outputs.skip != 'true'
+
+      - run: shopify theme check --path shopify
+        if: steps.secrets.outputs.skip != 'true'
+
+      - name: Push staging theme
+        if: steps.secrets.outputs.skip != 'true'
+        run: |
+          shopify theme push \
+            --path shopify \
+            --store "$SHOPIFY_STORE" \
+            --theme "$SHOPIFY_STAGING_THEME_ID" \
+            --json > staging-theme.json
+
+      - name: Add staging preview to summary
+        if: steps.secrets.outputs.skip != 'true'
+        run: |
+          node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('staging-theme.json','utf8'));const theme=data.theme||data;fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, 'Staging theme: '+theme.name+' (#'+theme.id+')\n\nPreview: '+theme.preview_url+'\n');"
+
+      - run: shopify theme package --path shopify
+        if: steps.secrets.outputs.skip != 'true'
+
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.skip != 'true'
+        with:
+          name: staging-theme-package
+          path: '*.zip'
+          retention-days: 14

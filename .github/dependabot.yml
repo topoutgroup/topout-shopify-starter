@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      frontend-build:
+        patterns:
+          - vite
+          - '@vitejs/*'
+          - typescript
+          - vue
+          - '@vue/*'
+          - tailwindcss
+          - '@tailwindcss/*'
+      test-tooling:
+        patterns:
+          - '@playwright/*'
+          - '@lhci/*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

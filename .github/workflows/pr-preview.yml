@@ -1,0 +1,189 @@
+name: PR Theme Preview
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - closed
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: shopify-pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    env:
+      SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+      SHOPIFY_STORE: ${{ secrets.SHOPIFY_STORE }}
+      SHOPIFY_CLI_NO_ANALYTICS: 1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check preview secrets
+        id: secrets
+        run: |
+          if [ -z "$SHOPIFY_CLI_THEME_TOKEN" ] || [ -z "$SHOPIFY_STORE" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping PR preview because SHOPIFY_CLI_THEME_TOKEN or SHOPIFY_STORE is missing." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+        if: steps.secrets.outputs.skip != 'true'
+
+      - run: npm install -g @shopify/cli@latest
+        if: steps.secrets.outputs.skip != 'true'
+
+      - run: npx playwright install --with-deps chromium
+        if: steps.secrets.outputs.skip != 'true'
+
+      - run: npm run build
+        if: steps.secrets.outputs.skip != 'true'
+
+      - name: Resolve preview theme
+        id: theme
+        if: steps.secrets.outputs.skip != 'true'
+        run: |
+          RAW_NAME="PR-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.ref }}"
+          THEME_NAME="$(printf "%s" "$RAW_NAME" | tr -cs '[:alnum:]-_' '-' | cut -c1-60)"
+          echo "theme_name=$THEME_NAME" >> "$GITHUB_OUTPUT"
+
+          shopify theme list \
+            --store "$SHOPIFY_STORE" \
+            --role unpublished \
+            --json > themes.json
+
+          THEME_ID="$(THEME_NAME="$THEME_NAME" node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('themes.json','utf8'));const themes=Array.isArray(data)?data:(data.themes||[]);const theme=themes.find((item)=>item.name===process.env.THEME_NAME);process.stdout.write(theme?.id ? String(theme.id) : '');" )"
+          echo "theme_id=$THEME_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Push preview theme
+        id: push
+        if: steps.secrets.outputs.skip != 'true'
+        run: |
+          if [ -n "${{ steps.theme.outputs.theme_id }}" ]; then
+            shopify theme push \
+              --path shopify \
+              --store "$SHOPIFY_STORE" \
+              --theme "${{ steps.theme.outputs.theme_id }}" \
+              --json > preview-theme.json
+          else
+            shopify theme push \
+              --path shopify \
+              --store "$SHOPIFY_STORE" \
+              --unpublished \
+              --theme "${{ steps.theme.outputs.theme_name }}" \
+              --json > preview-theme.json
+          fi
+
+          node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('preview-theme.json','utf8'));const theme=data.theme||data;fs.appendFileSync(process.env.GITHUB_OUTPUT, 'preview_url='+theme.preview_url+'\n');fs.appendFileSync(process.env.GITHUB_OUTPUT, 'theme_id='+theme.id+'\n');"
+
+      - name: Comment preview URL
+        uses: actions/github-script@v7
+        if: steps.secrets.outputs.skip != 'true'
+        with:
+          script: |
+            const marker = '<!-- shopify-pr-preview -->'
+            const body = `${marker}
+            Shopify preview theme is ready.
+
+            Preview: ${{ steps.push.outputs.preview_url }}
+
+            Theme: ${{ steps.theme.outputs.theme_name }} (#${{ steps.push.outputs.theme_id }})`
+
+            const { owner, repo } = context.repo
+            const issue_number = context.issue.number
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number })
+            const previous = comments.find((comment) => comment.body?.includes(marker))
+
+            if (previous) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body })
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body })
+            }
+
+      - name: Run Playwright smoke checks
+        if: steps.secrets.outputs.skip != 'true'
+        run: npm run test:smoke
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ steps.push.outputs.preview_url }}
+          SHOPIFY_VISUAL_REGRESSION: ${{ vars.SHOPIFY_VISUAL_REGRESSION || 'false' }}
+          SHOPIFY_SMOKE_PATHS: ${{ vars.SHOPIFY_SMOKE_PATHS }}
+
+      - name: Prepare Lighthouse URLs
+        if: steps.secrets.outputs.skip != 'true' && vars.SHOPIFY_RUN_LIGHTHOUSE != 'false'
+        run: |
+          node -e "const fs=require('fs');const base=new URL(process.env.PREVIEW_URL);const paths=(process.env.SHOPIFY_LIGHTHOUSE_PATHS||'/,/collections/all,/cart').split(',').map((path)=>path.trim()).filter(Boolean);const urls=paths.map((path)=>{const url=new URL(path, base.origin);for (const [key,value] of base.searchParams.entries()) if (!url.searchParams.has(key)) url.searchParams.set(key,value);return url.toString();});fs.appendFileSync(process.env.GITHUB_ENV, 'LHCI_COLLECT_URLS='+urls.join(',')+'\n');"
+        env:
+          PREVIEW_URL: ${{ steps.push.outputs.preview_url }}
+          SHOPIFY_LIGHTHOUSE_PATHS: ${{ vars.SHOPIFY_LIGHTHOUSE_PATHS }}
+
+      - name: Run Lighthouse CI
+        if: steps.secrets.outputs.skip != 'true' && vars.SHOPIFY_RUN_LIGHTHOUSE != 'false'
+        run: npm run lighthouse
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ steps.push.outputs.preview_url }}
+
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.skip != 'true' && always()
+        with:
+          name: pr-preview-reports
+          path: |
+            playwright-report
+            test-results
+            .lighthouseci
+          retention-days: 14
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+      SHOPIFY_STORE: ${{ secrets.SHOPIFY_STORE }}
+      SHOPIFY_CLI_NO_ANALYTICS: 1
+
+    steps:
+      - name: Check preview secrets
+        id: secrets
+        run: |
+          if [ -z "$SHOPIFY_CLI_THEME_TOKEN" ] || [ -z "$SHOPIFY_STORE" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping PR preview cleanup because SHOPIFY_CLI_THEME_TOKEN or SHOPIFY_STORE is missing." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - run: npm install -g @shopify/cli@latest
+        if: steps.secrets.outputs.skip != 'true'
+
+      - name: Delete preview theme
+        if: steps.secrets.outputs.skip != 'true'
+        run: |
+          RAW_NAME="PR-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.ref }}"
+          THEME_NAME="$(printf "%s" "$RAW_NAME" | tr -cs '[:alnum:]-_' '-' | cut -c1-60)"
+
+          shopify theme list \
+            --store "$SHOPIFY_STORE" \
+            --role unpublished \
+            --json > themes.json
+
+          THEME_ID="$(THEME_NAME="$THEME_NAME" node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('themes.json','utf8'));const themes=Array.isArray(data)?data:(data.themes||[]);const theme=themes.find((item)=>item.name===process.env.THEME_NAME);process.stdout.write(theme?.id ? String(theme.id) : '');" )"
+
+          if [ -n "$THEME_ID" ]; then
+            shopify theme delete \
+              --store "$SHOPIFY_STORE" \
+              --theme "$THEME_ID" \
+              --force
+          fi

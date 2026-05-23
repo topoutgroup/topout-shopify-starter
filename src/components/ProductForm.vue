@@ -85,7 +85,7 @@ defineExpose({ selectedVariant, selectedOptions })
   <form class="product-form" @submit.prevent="submit" novalidate>
     <fieldset v-for="opt in product.options" :key="opt.name" class="product-form__option">
       <legend class="product-form__legend">
-        <span>{{ opt.name }}</span>
+        <span class="product-form__label">{{ opt.name }}</span>
         <span class="product-form__value">{{ selectedOptions[opt.name] }}</span>
       </legend>
 
@@ -130,7 +130,7 @@ defineExpose({ selectedVariant, selectedOptions })
   align-items: baseline;
   margin-bottom: 0.5rem;
 }
-.product-form__legend > span:first-child { font-weight: 600; font-size: 0.875rem; }
+.product-form__label { font-weight: 600; font-size: 0.875rem; }
 .product-form__value { color: var(--color-muted-foreground); font-size: 0.875rem; }
 .product-form__pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .product-form__pill input {
@@ -149,11 +149,11 @@ defineExpose({ selectedVariant, selectedOptions })
   cursor: pointer;
   font-size: 0.875rem;
 }
+.product-form__pill:hover span { border-color: var(--color-accent); }
 .product-form__pill input:checked + span {
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
-.product-form__pill:hover span { border-color: var(--color-accent); }
 .product-form__qty { display: grid; gap: 0.5rem; }
 .product-form__qty label { font-weight: 600; font-size: 0.875rem; }
 .product-form__atc { width: 100%; }

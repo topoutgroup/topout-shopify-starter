@@ -80,7 +80,7 @@ jobs:
           path: theme-drift.txt
           retention-days: 30
 
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v9
         if: steps.diff.outputs.has_drift == 'true'
         with:
           script: |

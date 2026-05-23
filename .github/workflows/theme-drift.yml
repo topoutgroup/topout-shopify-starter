@@ -29,7 +29,7 @@ jobs:
             echo "Skipping drift check because SHOPIFY_CLI_THEME_TOKEN, SHOPIFY_STORE, or SHOPIFY_LIVE_THEME_ID is missing." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: steps.secrets.outputs.skip != 'true'
         with:
           node-version: 22

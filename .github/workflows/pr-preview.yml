@@ -37,7 +37,7 @@ jobs:
             echo "Skipping PR preview because SHOPIFY_CLI_THEME_TOKEN or SHOPIFY_STORE is missing." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: steps.secrets.outputs.skip != 'true'
         with:
           node-version: 22
